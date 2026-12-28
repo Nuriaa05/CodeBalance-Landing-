@@ -52,6 +52,26 @@ function LevelingBeam({ tilt }: { tilt: number }) {
   );
 }
 
+/** Versión mínima para celular, donde la barra grande no entra al lado de los pasos. */
+function StepLevel({ tilt }: { tilt: number }) {
+  return (
+    <svg viewBox="0 0 72 40" className="ml-auto w-[4.5rem] shrink-0 self-start overflow-visible lg:hidden" aria-hidden="true">
+      <path d="M36 23 44 38H28Z" fill="#fff" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+      <g
+        style={{
+          transform: `rotate(${tilt}deg)`,
+          transformOrigin: "36px 21px",
+          transition: "transform 1100ms var(--salto)",
+        }}
+      >
+        <rect y="19" width="72" height="4" rx="2" fill="#fff" />
+        <rect x="4" y="7" width="17" height="12" rx="3" fill="var(--tinta)" />
+        <rect x="51" y="7" width="17" height="12" rx="3" fill="var(--pomelo)" />
+      </g>
+    </svg>
+  );
+}
+
 export function ProcessSection() {
   const [activeStep, setActiveStep] = useState(0);
   const listRef = useRef<HTMLOListElement>(null);
@@ -97,6 +117,7 @@ export function ProcessSection() {
                 <h3 className="flex items-baseline gap-4 text-[1.625rem] font-[720] leading-[1.08] tracking-[-0.03em] [font-stretch:106%] lg:text-[2.25rem]">
                   <span className="font-mono text-lg font-medium tabular-nums tracking-normal lg:text-xl">{index + 1}</span>
                   {step.title}
+                  <StepLevel tilt={steps[activeStep >= index ? index : Math.max(index - 1, 0)].tilt} />
                 </h3>
                 <p className="bajada mt-4 max-w-[34rem] text-pretty lg:pl-7">{step.description}</p>
                 <p className="mt-4 max-w-[34rem] font-[640] lg:pl-7">{step.outcome}</p>

@@ -41,7 +41,7 @@ const questions = [
 
 export function QuestionsSection() {
   return (
-    <section id="preguntas" className="overflow-hidden bg-white pt-20 lg:pt-32">
+    <section id="preguntas" className="overflow-x-clip bg-white pt-20 lg:pt-32">
       <div className="contenedor grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <h2 className="titular titulo-seccion sube lg:sticky lg:top-32 lg:self-start">
           Lo que conviene preguntar antes.

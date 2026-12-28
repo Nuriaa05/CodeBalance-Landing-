@@ -10,7 +10,10 @@ const STIFFNESS = 52;
 const DAMPING = 3.5;
 const STEP = 1 / 120;
 const BLOCK_GAP = 8;
-const COMPACT_ARM = 340;
+/** Aire que queda entre la última pesa y la punta de la barra. */
+const TIP_MARGIN = 10;
+/** Aire mínimo entre las pesas de adentro y el apoyo. */
+const CENTER_MARGIN = 16;
 
 type Body = {
   id: NeedId;
@@ -97,10 +100,14 @@ export function createBalanceEngine({
   };
 
   const slotFor = (index: number) => {
-    if (arm < COMPACT_ARM) {
+    // Si dos pesas no entran una al lado de la otra, se apilan.
+    if (arm < blockWidth * 2 + BLOCK_GAP + TIP_MARGIN + CENTER_MARGIN) {
       return { x: arm * 0.6, rest: index * (blockHeight + 3) };
     }
-    const inner = arm * 0.36 + blockWidth / 2 - 30;
+    const inner = Math.min(
+      arm * 0.36 + blockWidth / 2 - 30,
+      arm - TIP_MARGIN - blockWidth * 1.5 - BLOCK_GAP
+    );
     const outer = inner + blockWidth + BLOCK_GAP;
     if (index === 0) return { x: inner, rest: 0 };
     if (index === 1) return { x: outer, rest: 0 };

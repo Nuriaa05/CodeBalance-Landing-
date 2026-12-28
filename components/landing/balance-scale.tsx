@@ -59,7 +59,7 @@ export function BalanceScale({ needs, onRemove, onTilt }: BalanceScaleProps) {
       onPointerUp={release}
       onPointerLeave={release}
       onPointerCancel={release}
-      className="relative h-[230px] touch-pan-y select-none md:h-[clamp(210px,31svh,300px)]"
+      className="relative h-[206px] touch-pan-y select-none md:h-[clamp(210px,31svh,300px)]"
     >
       <div
         ref={fulcrumRef}
@@ -79,7 +79,7 @@ export function BalanceScale({ needs, onRemove, onTilt }: BalanceScaleProps) {
             key={need.id}
             data-pesa={need.id}
             onClick={() => onRemove(need.id)}
-            className={`pesa absolute left-0 top-0 flex h-[40px] w-[104px] origin-bottom cursor-pointer items-center justify-center pb-1 text-[13px] will-change-transform md:h-[64px] md:w-[168px] md:text-[19px] ${
+            className={`pesa absolute left-0 top-0 flex h-[40px] w-[104px] origin-bottom cursor-pointer items-center justify-center pb-1 text-[13px] will-change-transform md:h-[52px] md:w-[136px] md:text-[16px] lg:h-[64px] lg:w-[168px] lg:text-[19px] lg:[@media(max-height:46rem)]:h-[48px] lg:[@media(max-height:46rem)]:text-[17px] ${
               need.side === "negocio" ? "pesa-negocio" : ""
             }`}
             style={{ visibility: "hidden" }}

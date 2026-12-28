@@ -8,10 +8,11 @@ import { pesos } from "@/lib/format";
 export type ServiceDemoId = "compra" | "stock" | "buscador" | "precio" | "anuncios";
 
 const ORDER_SLOTS = 3;
+const FIRST_ORDER = 101;
 
 /** Tienda: cada toque confirma un pedido completo, sin mensajes de por medio. */
 function PurchaseDemo() {
-  const [orders, setOrders] = useState<number[]>([]);
+  const [orders, setOrders] = useState<number[]>([FIRST_ORDER]);
 
   return (
     <div className="grid w-full max-w-[34rem] gap-4 sm:grid-cols-[1fr_1.05fr]">
@@ -27,17 +28,17 @@ function PurchaseDemo() {
           type="button"
           size="sm"
           className="mt-3 w-full"
-          onClick={() => setOrders((prev) => [(prev[0] ?? 100) + 1, ...prev].slice(0, ORDER_SLOTS))}
+          onClick={() => setOrders((prev) => [prev[0] + 1, ...prev].slice(0, ORDER_SLOTS))}
         >
           Comprar
         </Button>
       </div>
 
-      <div className="flex flex-col gap-2" aria-live="polite">
+      <div className="flex flex-col gap-2 max-sm:[&>div:nth-of-type(3)]:hidden" aria-live="polite">
         <p className="mb-1 text-[15px] leading-snug text-white">
-          {orders.length > 0
+          {orders.length > 1
             ? "Esto es lo que ves vos, al instante:"
-            : "Tocá “Comprar” como si fueras tu cliente."}
+            : "Tocá “Comprar” como si fueras tu cliente. A vos te llega esto:"}
         </p>
         {orders.map((order) => (
           <div key={order} className="cae rounded-xl bg-white px-3.5 py-2.5 text-tinta">
@@ -156,7 +157,7 @@ function SearchDemo() {
 }
 
 /** Finanzas: margen sobre el precio, y el error típico de sumarlo al costo. */
-function PriceDemo() {
+export function PriceDemo() {
   const [cost, setCost] = useState(10000);
   const [margin, setMargin] = useState(30);
   const price = cost / (1 - margin / 100);

@@ -183,7 +183,7 @@ export function CookieConsentBanner({ metaPixelId }: CookieConsentBannerProps) {
               onClick={handleAccept}
               className={COOKIE_BANNER_ACTION_CLASS_NAME}
             >
-              ENTENDIDO
+              Entendido
             </button>
           </div>
         </div>

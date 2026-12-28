@@ -20,6 +20,8 @@ import { WhatsAppLink } from "./whatsapp-link";
 const INTRO_START_MS = 350;
 const INTRO_GAP_MS = 520;
 const WORD_TILT_DEG = 5;
+const DEFAULT_MESSAGE = "Hola, quiero contarles sobre mi proyecto.";
+const INTRO_DETAIL = "Así trabajamos. Ahora probá vos: tocá lo que necesita tu negocio.";
 
 const statusByState: Record<BalanceState, { title: string; detail: string }> = {
   vacia: {
@@ -88,7 +90,11 @@ export function HeroSection() {
   const { needs, touched, seed, toggle } = useBrief();
   const wordRef = useRef<HTMLSpanElement>(null);
   const touchedRef = useRef(touched);
-  const status = statusByState[getBalanceState(needs)];
+  const balance = getBalanceState(needs);
+  const status = statusByState[balance];
+  const detail = !touched && balance === "equilibrio" ? INTRO_DETAIL : status.detail;
+  const hasChoice = touched && needs.length > 0;
+  const message = hasChoice ? createBriefMessage({ needs }) : DEFAULT_MESSAGE;
 
   useEffect(() => {
     touchedRef.current = touched;
@@ -117,7 +123,7 @@ export function HeroSection() {
 
   return (
     <section id="inicio" className="relative flex flex-col overflow-hidden bg-cielo pt-[4.5rem] md:min-h-[calc(100svh-5.5rem)]">
-      <div className="contenedor relative z-10 grid flex-1 content-center gap-x-10 gap-y-7 py-6 xl:grid-cols-[minmax(0,1fr)_25rem] xl:content-end">
+      <div className="contenedor relative z-10 grid flex-1 content-center gap-x-10 gap-y-7 pt-6 md:pb-6 xl:grid-cols-[minmax(0,1fr)_25rem] xl:content-end">
         <h1 className="titular text-[clamp(2.1rem,11vw,4.5rem)] md:text-[clamp(3.9rem,min(6.6vw,12svh),6.05rem)] xl:col-span-2 xl:col-start-1 xl:row-start-1">
           <span className="block md:whitespace-nowrap">
             <span className="palabra" data-cargada={hasWeb}>
@@ -146,14 +152,10 @@ export function HeroSection() {
             Dos desarrolladores y una contadora en el mismo equipo. Hacemos tu sitio o sistema, traemos
             clientes y ordenamos las finanzas.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Button asChild>
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-3 sm:gap-x-6">
+            <Button asChild className="max-sm:px-3.5">
               <WhatsAppLink
-                message={
-                  touched && needs.length > 0
-                    ? createBriefMessage({ needs })
-                    : "Hola, quiero contarles sobre mi proyecto."
-                }
+                message={message}
                 label="Contanos tu proyecto"
                 location="hero_section"
               >
@@ -166,7 +168,7 @@ export function HeroSection() {
               className="inline-flex items-center gap-1.5 py-2 font-[640] underline decoration-2 underline-offset-[6px] hover:decoration-azul"
             >
               Ver trabajos
-              <ArrowDown className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+              <ArrowDown className="h-4 w-4 max-sm:hidden" strokeWidth={2.6} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -178,15 +180,26 @@ export function HeroSection() {
 
       {/* El piso sobre el que se apoya la balanza. */}
       <div className="relative z-10 border-t-[3px] border-tinta bg-white">
-        <div className="contenedor grid gap-6 py-6 md:grid-cols-[1fr_minmax(16rem,22rem)_1fr] md:gap-8">
+        <div className="contenedor grid gap-5 pb-4 pt-6 md:grid-cols-[1fr_minmax(16rem,22rem)_1fr] md:gap-x-8 md:gap-y-2">
           <NeedToggles side="codigo" title="Código" needs={needs} onToggle={handleToggle} />
           <div className="order-first text-center md:order-none" aria-live="polite">
             <p className="text-xl font-[720] tracking-[-0.02em] [font-stretch:108%]">{status.title}</p>
-            <p className="mx-auto mt-1 max-w-[21rem] text-[15px] leading-snug text-grafito text-pretty">
-              {status.detail}
+            <p className="mx-auto mt-1 max-w-[21rem] text-[15px] leading-snug text-grafito text-pretty min-h-[2.75em]">
+              {detail}
             </p>
           </div>
           <NeedToggles side="negocio" title="Negocio" needs={needs} onToggle={handleToggle} />
+          {/* El lugar queda reservado para que nada se mueva al aparecer el botón. */}
+          <div className="flex min-h-11 md:col-start-2 md:justify-center">
+            {hasChoice && (
+              <Button asChild size="sm" className="cae max-md:w-full">
+                <WhatsAppLink message={message} label="Pedir presupuesto por esto" location="hero_scale">
+                  <WhatsAppIcon />
+                  Pedir presupuesto por esto
+                </WhatsAppLink>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </section>

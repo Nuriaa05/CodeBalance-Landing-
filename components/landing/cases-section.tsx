@@ -40,7 +40,7 @@ const cases: Case[] = [
   {
     id: "neutron",
     client: "Neutron Tecnología SAS",
-    work: "Marketing y presencia digital",
+    work: "Marketing",
     result: "Mayor presencia digital",
     // TODO: pendiente de confirmación del cliente
     quote:
@@ -116,7 +116,9 @@ export function CasesSection() {
               >
                 <div className="flex h-full flex-col">
                   <h3 className="text-2xl font-[720] tracking-[-0.025em] [font-stretch:106%]">{item.client}</h3>
-                  <p className="mt-1 opacity-85">{item.work}</p>
+                  <p className="mt-1.5 max-w-[26rem] text-balance">
+                    <span className="opacity-85">{item.work}.</span> <span className="font-[640]">{item.result}.</span>
+                  </p>
                   <blockquote className="mt-7 lg:my-auto lg:py-7">
                     <p className="text-[1.5rem] font-[560] leading-[1.18] tracking-[-0.025em] text-pretty sm:text-[1.875rem] lg:text-[2.125rem]">
                       “{item.quote}”
@@ -128,7 +130,7 @@ export function CasesSection() {
                       </p>
                     </footer>
                   </blockquote>
-                  <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-0">
+                  <div className="mt-7 lg:mt-0">
                     {action.kind === "link" ? (
                       <Button asChild variant={item.buttonVariant}>
                         <a href={action.href} target="_blank" rel="noopener noreferrer">
@@ -146,7 +148,6 @@ export function CasesSection() {
                         {action.label}
                       </Button>
                     )}
-                    <p className="max-w-[14rem] text-[15px] leading-snug">{item.result}</p>
                   </div>
                 </div>
                 <div className="min-w-0">
