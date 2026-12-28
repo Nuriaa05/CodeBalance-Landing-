@@ -5,14 +5,13 @@ import { Check, Mail, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NEEDS, createBriefMessage } from "@/lib/brief";
 import { trackMetaPixelContactLeadClick } from "@/lib/meta-pixel";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { useBrief } from "./brief-context";
 import { WhatsAppIcon } from "./whatsapp";
 import { WhatsAppLink } from "./whatsapp-link";
 
 const businesses = ["un comercio", "un consultorio", "un estudio", "una empresa", "un emprendimiento", "una idea"];
 const timings = ["cuanto antes", "este mes", "en los próximos meses", "cuando tenga un presupuesto"];
-
-export const CONTACT_EMAIL = "infocodebalance@gmail.com";
 
 export function ContactSection() {
   const { chosenNeeds, toggle } = useBrief();
@@ -65,7 +64,7 @@ export function ContactSection() {
                 y necesito:
               </p>
 
-              <div role="group" aria-label="Qué necesitás" className="my-5 flex flex-wrap gap-2.5">
+              <div role="group" aria-label="Qué necesitás" className="my-5 flex flex-wrap gap-2 sm:gap-2.5">
                 {NEEDS.map((need) => {
                   const isOn = chosenNeeds.includes(need.id);
                   const Icon = isOn ? Check : Plus;
@@ -75,7 +74,7 @@ export function ContactSection() {
                       type="button"
                       aria-pressed={isOn}
                       onClick={() => toggle(need.id, "contacto")}
-                      className={`pesa pesa-boton inline-flex h-12 items-center gap-2 px-4 pb-1 text-base sm:text-lg ${
+                      className={`pesa pesa-boton inline-flex h-11 items-center gap-1.5 px-3 pb-1 text-[15px] sm:h-12 sm:gap-2 sm:px-4 sm:text-lg ${
                         isOn
                           ? need.side === "negocio"
                             ? "pesa-negocio"
@@ -84,7 +83,8 @@ export function ContactSection() {
                       }`}
                     >
                       <Icon className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
-                      {need.phrase}
+                      <span className="sm:hidden">{need.label}</span>
+                      <span className="max-sm:hidden">{need.phrase}</span>
                     </button>
                   );
                 })}

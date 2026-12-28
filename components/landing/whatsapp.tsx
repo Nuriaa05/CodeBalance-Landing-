@@ -1,6 +1,6 @@
 import { siWhatsapp } from "simple-icons";
+import { WHATSAPP_URL } from "@/lib/site";
 
-export const WHATSAPP_URL = "https://wa.me/5493625335330";
 export const WHATSAPP_CONTACT_MESSAGE = "Hola, quiero contactarme con CodeBalance.";
 
 export function createWhatsAppUrl(message: string) {

@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { NeedSide } from "@/lib/brief";
+import { SERVICES, type ServiceId } from "@/lib/services";
 import { ServiceDemo, type ServiceDemoId } from "./service-demos";
 import { WhatsAppIcon } from "./whatsapp";
 import { WhatsAppLink } from "./whatsapp-link";
@@ -11,12 +13,14 @@ import { WhatsAppLink } from "./whatsapp-link";
 type Service = { name: string; description: string };
 
 const pillars: Array<{
-  id: string;
+  id: ServiceId;
   problem: string;
   title: string;
   summary: string;
   side: NeedSide;
   demo: ServiceDemoId;
+  /** Texto del enlace a la página del servicio: lo que se puede probar ahí. */
+  linkLabel: string;
   services: Service[];
 }> = [
   {
@@ -26,6 +30,7 @@ const pillars: Array<{
     summary: "Sitios y tiendas pensados para presentar, vender y convertir con claridad.",
     side: "codigo",
     demo: "compra",
+    linkLabel: "Armá tu página de muestra",
     services: [
       {
         name: "Landing page",
@@ -52,6 +57,7 @@ const pillars: Array<{
     summary: "Herramientas internas, flujos y datos para ordenar la operación diaria.",
     side: "codigo",
     demo: "stock",
+    linkLabel: "Calculá cuánto hacés a mano",
     services: [
       {
         name: "Sistemas de gestión",
@@ -74,6 +80,7 @@ const pillars: Array<{
     summary: "Diseño, integración y SEO para mejorar cómo se ve y cómo se encuentra tu marca.",
     side: "negocio",
     demo: "buscador",
+    linkLabel: "Mirá cómo se vería tu resultado",
     services: [
       {
         name: "SEO",
@@ -92,6 +99,7 @@ const pillars: Array<{
     summary: "Planificación y control para crecer con decisiones basadas en información real.",
     side: "negocio",
     demo: "precio",
+    linkLabel: "Mirá desde qué venta ganás",
     services: [
       {
         name: "Precios y rentabilidad",
@@ -114,6 +122,7 @@ const pillars: Array<{
     summary: "Estrategias para atraer clientes, mejorar tu posicionamiento y aumentar las conversiones.",
     side: "negocio",
     demo: "anuncios",
+    linkLabel: "Armá un anuncio de muestra",
     services: [
       {
         name: "Publicidad digital",
@@ -128,10 +137,10 @@ const pillars: Array<{
 ];
 
 export function ServicesSection() {
-  const [openId, setOpenId] = useState(pillars[0].id);
-  const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
+  const [openId, setOpenId] = useState<ServiceId>(pillars[0].id);
+  const buttonRefs = useRef(new Map<ServiceId, HTMLButtonElement>());
 
-  const open = (id: string) => {
+  const open = (id: ServiceId) => {
     if (id === openId) return;
     setOpenId(id);
 
@@ -145,14 +154,13 @@ export function ServicesSection() {
   return (
     <section id="servicios" className="bg-white py-20 lg:py-32">
       <div className="contenedor">
-        <div className="sube max-w-[52rem]">
-          <h2 className="titular titulo-seccion">¿Qué te está frenando?</h2>
-          <p className="bajada mt-5 max-w-[36rem] text-grafito">
-            Elegí la frase que más se parece a tu día y probá con qué lo resolvemos.
-          </p>
-        </div>
-
-        <div className="mt-10 lg:mt-16 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[repeat(5,auto)_1fr] lg:gap-x-14">
+        <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[repeat(6,auto)_1fr] lg:gap-x-14">
+          <div className="sube pb-10 lg:col-start-1 lg:row-start-1">
+            <h2 className="titular titulo-seccion">¿Qué te está frenando?</h2>
+            <p className="bajada mt-5 max-w-[36rem] text-grafito">
+              Elegí la frase que más se parece a tu día y probá con qué lo resolvemos.
+            </p>
+          </div>
           {pillars.map((pillar) => {
             const isOpen = pillar.id === openId;
             const isBusiness = pillar.side === "negocio";
@@ -169,7 +177,7 @@ export function ServicesSection() {
                     aria-expanded={isOpen}
                     aria-controls={`panel-${pillar.id}`}
                     onClick={() => open(pillar.id)}
-                    className="group flex w-full items-center gap-4 py-5 text-left lg:min-h-[5.75rem]"
+                    className="group flex w-full items-center gap-4 py-5 text-left lg:min-h-[5.25rem]"
                   >
                     <span
                       className={`flex-1 text-[1.375rem] leading-[1.12] tracking-[-0.025em] transition-[font-weight,color] duration-300 ease-suave text-balance lg:text-[1.5rem] ${
@@ -197,7 +205,7 @@ export function ServicesSection() {
                 <div
                   id={`panel-${pillar.id}`}
                   hidden={!isOpen}
-                  className="aparece pb-8 lg:col-start-2 lg:row-span-6 lg:row-start-1 lg:pb-0"
+                  className="aparece pb-8 lg:col-start-2 lg:row-span-7 lg:row-start-1 lg:pb-0"
                 >
                   <div
                     className={`grid place-items-center rounded-[1.75rem] px-4 py-8 sm:px-8 sm:py-10 lg:min-h-[25rem] ${
@@ -211,6 +219,13 @@ export function ServicesSection() {
                     <div className="max-w-[27rem]">
                       <p className="text-2xl font-[720] tracking-[-0.025em] [font-stretch:106%]">{pillar.title}</p>
                       <p className="mt-1.5 text-grafito text-pretty">{pillar.summary}</p>
+                      <Link
+                        href={SERVICES[pillar.id].path}
+                        className="mt-2 inline-flex items-center gap-1.5 py-1.5 font-[640] underline decoration-2 underline-offset-[6px] hover:decoration-azul"
+                      >
+                        {pillar.linkLabel}
+                        <ArrowRight className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                      </Link>
                     </div>
                     <Button asChild size="sm" variant={isBusiness ? "negocio" : "codigo"}>
                       <WhatsAppLink

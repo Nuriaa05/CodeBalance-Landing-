@@ -3,6 +3,16 @@ import type { Metadata, Viewport } from 'next'
 import { Archivo, Chivo_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { CookieConsentBanner } from '@/components/landing/cookie-consent-banner'
+import {
+  SHARE_IMAGE,
+  SHARE_TITLE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  createStructuredData,
+  serializeStructuredData,
+} from '@/lib/site'
 import './globals.css'
 
 // Archivo y Chivo Mono son de Omnibus-Type, fundición de Buenos Aires.
@@ -20,23 +30,22 @@ const chivoMono = Chivo_Mono({
   variable: '--font-chivo-mono',
 })
 
-const siteTitle = 'CodeBalance — Agencia de desarrollo, marketing y finanzas'
-const siteDescription =
-  'CodeBalance combina desarrollo web, marketing y estrategia financiera para ayudar a empresas y emprendedores a crecer en el mundo digital.'
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:3000')
 const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: siteTitle,
-  description: siteDescription,
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: '/',
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  // Código de Google Search Console. Sin la variable, la etiqueta no se agrega.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -49,49 +58,23 @@ export const metadata: Metadata = {
   },
   openGraph: {
     url: '/',
-    title: siteTitle,
-    description: siteDescription,
-    siteName: 'CodeBalance',
+    title: SHARE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
     locale: 'es_AR',
     type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1600,
-        height: 630,
-        alt: 'CodeBalance',
-      },
-    ],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: siteTitle,
-    description: siteDescription,
-    images: [
-      {
-        url: '/og-image.png',
-        alt: 'CodeBalance',
-      },
-    ],
+    title: SHARE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE],
   },
 }
 
 export const viewport: Viewport = {
   themeColor: '#c3e0fc',
-}
-
-const organizationJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'CodeBalance',
-  description: siteDescription,
-  url: siteUrl,
-  logo: `${siteUrl}/icon-64x64.png`,
-  telephone: '+54 9 362 533 5330',
-  sameAs: [
-    'https://www.instagram.com/codebalance_/',
-    'https://wa.me/5493625335330',
-  ],
 }
 
 export default function RootLayout({
@@ -100,12 +83,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es-AR" className={`${archivo.variable} ${chivoMono.variable}`}>
+    <html lang="es-AR" data-scroll-behavior="smooth" className={`${archivo.variable} ${chivoMono.variable}`}>
       <body className="font-sans antialiased">
         <CookieConsentBanner metaPixelId={metaPixelId} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeStructuredData(createStructuredData(SITE_URL)) }}
         />
         {children}
         <Analytics />

@@ -8,7 +8,12 @@ import { WHATSAPP_CONTACT_MESSAGE, WhatsAppIcon } from "./whatsapp";
 import { WhatsAppLink } from "./whatsapp-link";
 import { Wordmark } from "./wordmark";
 
-export function Navigation() {
+type NavigationProps = {
+  /** Vacío en el inicio. En las demás páginas, "/" para volver a sus secciones. */
+  sectionBase?: "" | "/";
+};
+
+export function Navigation({ sectionBase = "" }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
@@ -66,7 +71,7 @@ export function Navigation() {
         }`}
       >
         <div className="contenedor flex h-[4.5rem] items-center justify-between gap-6">
-          <a href="#inicio" onClick={() => setIsMenuOpen(false)} aria-label="CodeBalance, inicio" className="text-2xl">
+          <a href={`${sectionBase}#inicio`} onClick={() => setIsMenuOpen(false)} aria-label="CodeBalance, inicio" className="text-2xl">
             <Wordmark />
           </a>
 
@@ -76,7 +81,7 @@ export function Navigation() {
               return (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={`${sectionBase}${link.href}`}
                   aria-current={isActive ? "location" : undefined}
                   className={`rounded-xl px-3.5 py-2 text-base transition-colors duration-200 ${
                     isActive ? "bg-tinta/8 font-[640]" : "hover:bg-tinta/6"
@@ -120,7 +125,7 @@ export function Navigation() {
             {NAV_LINKS.map((link, index) => (
               <li key={link.href} className="border-b-2 border-tinta/12">
                 <a
-                  href={link.href}
+                  href={`${sectionBase}${link.href}`}
                   onClick={() => setIsMenuOpen(false)}
                   className={`titular block py-4 text-[2rem] ${isMenuOpen ? "cae" : ""}`}
                   style={{ animationDelay: `${index * 45}ms` }}
