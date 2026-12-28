@@ -1,282 +1,147 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { trackMetaPixelContactLeadClick } from "@/lib/meta-pixel";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { WHATSAPP_CONTACT_URL, WhatsAppIcon } from "./whatsapp";
-
-const navLinks = [
-  { name: "Inicio", href: "#inicio" },
-  { name: "Servicios", href: "#features" },
-  { name: "Cómo trabajamos", href: "#how-it-works" },
-  { name: "Casos de éxito", href: "#infraestructura" },
-  { name: "Tecnologías", href: "#integrations" },
-  { name: "Seguridad", href: "#security" },
-  { name: "Nosotros", href: "#developers" },
-  { name: "Testimonios", href: "#testimonios" },
-  { name: "Contacto", href: "#contacto" },
-];
+import { Button } from "@/components/ui/button";
+import { NAV_LINKS } from "./nav-links";
+import { WHATSAPP_CONTACT_MESSAGE, WhatsAppIcon } from "./whatsapp";
+import { WhatsAppLink } from "./whatsapp-link";
+import { Wordmark } from "./wordmark";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState(navLinks[0].href);
-  const lockedHrefRef = useRef<string | null>(null);
-
-  const activateLink = (href: string) => {
-    lockedHrefRef.current = href;
-    setActiveHref(href);
-  };
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
 
   useEffect(() => {
-    let frameId: number | null = null;
-
-    const updateNavigationState = () => {
-      setIsScrolled(window.scrollY > 20);
-
-      if (lockedHrefRef.current) {
-        const lockedSection = document.getElementById(lockedHrefRef.current.slice(1));
-        const isAtDocumentEnd =
-          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-        const isLockedSectionReached =
-          !lockedSection || Math.abs(lockedSection.getBoundingClientRect().top) <= 120;
-
-        if (isLockedSectionReached || isAtDocumentEnd) {
-          lockedHrefRef.current = null;
-        } else {
-          setActiveHref(lockedHrefRef.current);
-          return;
-        }
-      }
-
-      const marker = window.scrollY + Math.min(window.innerHeight * 0.35, 320);
-      let currentHref = navLinks[0].href;
-
-      for (const link of navLinks) {
-        const section = document.getElementById(link.href.slice(1));
-        if (section && section.offsetTop <= marker) {
-          currentHref = link.href;
-        }
-      }
-
-      setActiveHref(currentHref);
-    };
-
-    const handleScroll = () => {
-      if (frameId !== null) return;
-      frameId = window.requestAnimationFrame(() => {
-        updateNavigationState();
-        frameId = null;
-      });
-    };
-
-    const handleHashChange = () => {
-      const matchingLink = navLinks.find((link) => link.href === window.location.hash);
-      if (matchingLink) {
-        lockedHrefRef.current = matchingLink.href;
-        setActiveHref(matchingLink.href);
-      }
-    };
-
-    updateNavigationState();
-    handleHashChange();
+    const handleScroll = () => setIsScrolled(window.scrollY > 16);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
-    window.addEventListener("hashchange", handleHashChange);
-
-    return () => {
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-      window.removeEventListener("hashchange", handleHashChange);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
-    if (!isMobileMenuOpen) return;
+    const sections = ["inicio", ...NAV_LINKS.map((link) => link.href.slice(1)), "contacto"]
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveHref(`#${entry.target.id}`);
+        }
+      },
+      { rootMargin: "-35% 0px -64% 0px" }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsMobileMenuOpen(false);
-      }
+      if (event.key === "Escape") setIsMenuOpen(false);
     };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => setIsMenuOpen(false);
 
+    document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileMenuOpen]);
+    desktop.addEventListener("change", closeOnDesktop);
+
+    return () => {
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, [isMenuOpen]);
 
   return (
-    <header
-      className={`fixed z-50 transition-all duration-500 ${
-        isScrolled 
-          ? "top-4 left-4 right-4" 
-          : "top-0 left-0 right-0"
-      }`}
-    >
-      <nav
-        className={`mx-auto transition-all duration-500 ${
-          isScrolled || isMobileMenuOpen
-            ? "relative z-50 bg-card/80 backdrop-blur-xl border border-foreground/10 rounded-2xl shadow-[0_18px_50px_rgba(18,30,82,0.10)] max-w-[1200px]"
-            : "relative z-50 bg-transparent max-w-[1400px]"
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div
+        className={`relative z-10 transition-[background-color,box-shadow] duration-300 ${
+          isScrolled && !isMenuOpen ? "bg-white/92 shadow-[0_1px_0_rgb(11_19_51/0.1)] backdrop-blur-md" : ""
         }`}
       >
-        <div 
-          className={`flex items-center justify-between transition-all duration-500 px-6 lg:px-8 ${
-            isScrolled ? "h-14" : "h-20"
-          }`}
-        >
-          {/* Logo */}
-          <a href="#inicio" onClick={() => activateLink("#inicio")} className="flex items-center gap-2 group">
-            <span className={`font-display tracking-tight transition-all duration-500 ${isScrolled ? "text-xl" : "text-2xl"}`}>
-              <span style={{ color: "#555865" }}>Code</span>
-              <span style={{ color: "#0f60ec" }}>Balance</span>
-            </span>
+        <div className="contenedor flex h-[4.5rem] items-center justify-between gap-6">
+          <a href="#inicio" onClick={() => setIsMenuOpen(false)} aria-label="CodeBalance, inicio" className="text-2xl">
+            <Wordmark />
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center gap-4 2xl:gap-5">
-            {navLinks.map((link) => {
+          <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((link) => {
               const isActive = activeHref === link.href;
-
               return (
                 <a
-                  key={link.name}
+                  key={link.href}
                   href={link.href}
                   aria-current={isActive ? "location" : undefined}
-                  onClick={() => activateLink(link.href)}
-                  className={`text-xs 2xl:text-sm transition-colors duration-300 relative group whitespace-nowrap ${
-                    isActive ? "text-foreground" : "text-foreground/70 hover:text-foreground"
+                  className={`rounded-xl px-3.5 py-2 text-base transition-colors duration-200 ${
+                    isActive ? "bg-tinta/8 font-[640]" : "hover:bg-tinta/6"
                   }`}
                 >
                   {link.name}
-                  <span
-                    className={`absolute -bottom-1 left-0 h-px bg-[#0f60ec] transition-all duration-300 ${
-                      isActive ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                  />
                 </a>
               );
             })}
-          </div>
+          </nav>
 
-          {/* Desktop CTA */}
-          <div className="hidden xl:flex items-center gap-4">
-            <Button
-              asChild
-              size="sm"
-              className={`bg-[#0f60ec] hover:bg-[#0f60ec] text-white rounded-full transition-all duration-500 ${isScrolled ? "px-4 h-8 text-xs" : "px-6"}`}
-            >
-              <a
-                href={WHATSAPP_CONTACT_URL}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() =>
-                  trackMetaPixelContactLeadClick({
-                    label: "Contactanos",
-                    location: "navigation_desktop",
-                    method: "whatsapp",
-                  })
-                }
-              >
-                <WhatsAppIcon />
-                Contactanos
-              </a>
-            </Button>
-          </div>
+          <Button asChild size="sm" className="hidden lg:inline-flex">
+            <WhatsAppLink message={WHATSAPP_CONTACT_MESSAGE} label="Contactanos" location="navigation_desktop">
+              <WhatsAppIcon />
+              Escribinos
+            </WhatsAppLink>
+          </Button>
 
-          {/* Mobile Menu Button */}
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="xl:hidden p-2 transition-transform duration-150 ease-out active:scale-95"
-            aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-navigation"
             type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={isMenuOpen}
+            aria-controls="menu-mobile"
+            className="pesa pesa-tinta pesa-boton grid h-11 w-11 place-items-center pb-1 lg:hidden"
           >
-            {isMobileMenuOpen ? (
-              <X className="w-6 h-6" aria-hidden="true" />
-            ) : (
-              <Menu className="w-6 h-6" aria-hidden="true" />
-            )}
+            {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
+      </div>
 
-      </nav>
-      
-      {/* Mobile Menu - Full Screen Overlay */}
       <div
-        id="mobile-navigation"
-        aria-hidden={!isMobileMenuOpen}
-        inert={!isMobileMenuOpen}
-        className={`xl:hidden fixed inset-0 bg-background z-40 transition-all duration-500 ${
-          isMobileMenuOpen 
-            ? "opacity-100 pointer-events-auto" 
-            : "opacity-0 pointer-events-none"
+        id="menu-mobile"
+        inert={!isMenuOpen}
+        className={`fixed inset-0 flex flex-col justify-between overflow-y-auto bg-cielo px-5 pb-8 pt-28 transition-[opacity,visibility] duration-300 lg:hidden ${
+          isMenuOpen ? "visible opacity-100" : "invisible opacity-0"
         }`}
-        style={{ top: 0 }}
       >
-        <div className="flex flex-col h-full px-8 pt-28 pb-8">
-          {/* Navigation Links */}
-          <div className="flex-1 flex flex-col justify-center gap-3 sm:gap-3.5">
-            {navLinks.map((link, i) => {
-              const isActive = activeHref === link.href;
-
-              return (
+        <nav aria-label="Principal">
+          <ul>
+            {NAV_LINKS.map((link, index) => (
+              <li key={link.href} className="border-b-2 border-tinta/12">
                 <a
-                  key={link.name}
                   href={link.href}
-                  aria-current={isActive ? "location" : undefined}
-                  onClick={() => {
-                    activateLink(link.href);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`font-sans text-[23px] font-medium leading-tight transition-all duration-500 sm:text-2xl ${
-                    isActive ? "text-[#0f60ec]" : "text-foreground/60 hover:text-foreground/80"
-                  } ${
-                    isMobileMenuOpen
-                      ? "opacity-100 translate-y-0"
-                      : "opacity-0 translate-y-4"
-                  }`}
-                  style={{ transitionDelay: isMobileMenuOpen ? `${i * 75}ms` : "0ms" }}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`titular block py-4 text-[2rem] ${isMenuOpen ? "cae" : ""}`}
+                  style={{ animationDelay: `${index * 45}ms` }}
                 >
                   {link.name}
                 </a>
-              );
-            })}
-          </div>
-          
-          {/* Bottom CTAs */}
-          <div className={`flex gap-4 pt-8 border-t border-foreground/10 transition-all duration-500 ${
-            isMobileMenuOpen 
-              ? "opacity-100 translate-y-0" 
-              : "opacity-0 translate-y-4"
-          }`}
-          style={{ transitionDelay: isMobileMenuOpen ? "300ms" : "0ms" }}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <Button asChild size="lg" className="mt-8 w-full">
+          <WhatsAppLink
+            message={WHATSAPP_CONTACT_MESSAGE}
+            label="Contactanos"
+            location="navigation_mobile"
+            onClick={() => setIsMenuOpen(false)}
           >
-            <Button 
-              asChild
-              className="flex-1 bg-[#0f60ec] text-white rounded-full h-14 text-base"
-            >
-              <a
-                href={WHATSAPP_CONTACT_URL}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  trackMetaPixelContactLeadClick({
-                    label: "Contactanos",
-                    location: "navigation_mobile",
-                    method: "whatsapp",
-                  });
-                }}
-              >
-                <WhatsAppIcon />
-                Contactanos
-              </a>
-            </Button>
-          </div>
-        </div>
+            <WhatsAppIcon className="h-6 w-6" />
+            Escribinos por WhatsApp
+          </WhatsAppLink>
+        </Button>
       </div>
     </header>
   );

@@ -41,14 +41,22 @@ export function FloatingWhatsAppButton() {
       };
     }
 
+    // En el inicio y en el contacto ya hay un botón de WhatsApp a la vista.
+    const onScreen = new Set<Element>();
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(!entry.isIntersecting);
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) onScreen.add(entry.target);
+          else onScreen.delete(entry.target);
+        }
+        setIsVisible(onScreen.size === 0);
       },
       { threshold: 0 }
     );
 
     observer.observe(hero);
+    const contact = document.getElementById("contacto");
+    if (contact) observer.observe(contact);
     return () => observer.disconnect();
   }, []);
 

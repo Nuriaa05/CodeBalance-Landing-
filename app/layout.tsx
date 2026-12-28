@@ -1,8 +1,24 @@
 import React from "react"
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import { Archivo, Chivo_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { CookieConsentBanner } from '@/components/landing/cookie-consent-banner'
 import './globals.css'
+
+// Archivo y Chivo Mono son de Omnibus-Type, fundición de Buenos Aires.
+const archivo = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  display: 'swap',
+  variable: '--font-archivo',
+})
+
+const chivoMono = Chivo_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-chivo-mono',
+})
 
 const siteTitle = 'CodeBalance — Agencia de desarrollo, marketing y finanzas'
 const siteDescription =
@@ -60,6 +76,10 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: '#c3e0fc',
+}
+
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -80,7 +100,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es">
+    <html lang="es-AR" className={`${archivo.variable} ${chivoMono.variable}`}>
       <body className="font-sans antialiased">
         <CookieConsentBanner metaPixelId={metaPixelId} />
         <script

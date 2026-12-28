@@ -1,31 +1,30 @@
-import { Navigation } from "@/components/landing/navigation";
-import { HeroSection } from "@/components/landing/hero-section";
-import { FeaturesSection } from "@/components/landing/features-section";
-import { HowItWorksSection } from "@/components/landing/how-it-works-section";
-import { InfrastructureSection } from "@/components/landing/infrastructure-section";
-import { IntegrationsSection } from "@/components/landing/integrations-section";
-import { SecuritySection } from "@/components/landing/security-section";
-import { DevelopersSection } from "@/components/landing/developers-section";
-import { TestimonialsSection } from "@/components/landing/testimonials-section";
-import { CtaSection } from "@/components/landing/cta-section";
-import { FooterSection } from "@/components/landing/footer-section";
+import { AboutSection } from "@/components/landing/about-section";
+import { BriefProvider } from "@/components/landing/brief-context";
+import { CasesSection } from "@/components/landing/cases-section";
+import { ContactSection } from "@/components/landing/contact-section";
 import { FloatingWhatsAppButton } from "@/components/landing/floating-whatsapp-button";
+import { FooterSection } from "@/components/landing/footer-section";
+import { HeroSection } from "@/components/landing/hero-section";
+import { Navigation } from "@/components/landing/navigation";
+import { ProcessSection } from "@/components/landing/process-section";
+import { QuestionsSection } from "@/components/landing/questions-section";
+import { ServicesSection } from "@/components/landing/services-section";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-x-hidden noise-overlay">
+    <BriefProvider>
       <Navigation />
-      <HeroSection />
-      <FeaturesSection />
-      <HowItWorksSection />
-      <InfrastructureSection />
-      <IntegrationsSection />
-      <SecuritySection />
-      <DevelopersSection />
-      <TestimonialsSection />
-      <CtaSection />
+      <main>
+        <HeroSection />
+        <ServicesSection />
+        <CasesSection />
+        <ProcessSection />
+        <AboutSection />
+        <QuestionsSection />
+        <ContactSection />
+      </main>
       <FooterSection />
       <FloatingWhatsAppButton />
-    </main>
+    </BriefProvider>
   );
 }
