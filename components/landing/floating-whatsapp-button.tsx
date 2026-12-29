@@ -41,14 +41,22 @@ export function FloatingWhatsAppButton() {
       };
     }
 
+    // Se guarda en el inicio, en el contacto y donde ya haya un botón de WhatsApp a la vista.
+    const onScreen = new Set<Element>();
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(!entry.isIntersecting);
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) onScreen.add(entry.target);
+          else onScreen.delete(entry.target);
+        }
+        setIsVisible(onScreen.size === 0);
       },
       { threshold: 0 }
     );
 
-    observer.observe(hero);
+    document
+      .querySelectorAll('#inicio, #contacto, main a[href^="https://wa.me"]')
+      .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
 
@@ -110,7 +118,7 @@ export function FloatingWhatsAppButton() {
           })
         }
         style={{ bottom: cookieBannerHeight > 0 ? cookieBannerHeight + 24 : undefined }}
-        className={`fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_14px_34px_rgba(37,211,102,0.28)] transition-[bottom,opacity,transform] duration-300 ease-out sm:h-[60px] sm:w-[60px] ${
+        className={`fixed bottom-4 right-4 z-30 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_14px_34px_rgba(37,211,102,0.28)] transition-[bottom,opacity,transform] duration-300 ease-out sm:bottom-6 sm:right-6 sm:h-[60px] sm:w-[60px] ${
           isVisible
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"
