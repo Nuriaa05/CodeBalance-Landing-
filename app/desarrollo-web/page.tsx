@@ -57,26 +57,28 @@ const questions = [
 export default function DesarrolloWebPage() {
   return (
     <ServiceShell service={service}>
-      <WebBuilder>
-        <ServiceExample
-          service={service}
-          title="Esta ya está publicada."
-          text="El sitio institucional del Dr. Masedo Carlos Dante, cirujano plástico. Reúne formación, servicios, galería y testimonios, con el pedido de consulta en la primera pantalla."
-          visual={<MedicalSiteVisual />}
-        >
-          <Button asChild variant="clara" className="mt-7">
-            <a href="https://drmasedo.com/" target="_blank" rel="noopener noreferrer">
-              Visitar el sitio
-              <ArrowUpRight className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
-            </a>
-          </Button>
-          <p className="mt-9 max-w-[32rem] border-t-2 border-white/25 pt-5 text-pretty">
-            <span className="font-[640]">En desarrollo ahora:</span> el sitio de Chaco Implantes y la tienda online de
-            Neutron Tecnología.
-          </p>
-        </ServiceExample>
-        <ServiceDetails title="Lo que viene con cualquiera." included={included} questions={questions} />
-      </WebBuilder>
+      <WebBuilder
+        example={
+          <ServiceExample
+            service={service}
+            title="Esta ya está publicada."
+            text="El sitio institucional del Dr. Masedo Carlos Dante, cirujano plástico. Reúne formación, servicios, galería y testimonios, con el pedido de consulta en la primera pantalla."
+            visual={<MedicalSiteVisual />}
+          >
+            <Button asChild variant="clara" className="mt-7">
+              <a href="https://drmasedo.com/" target="_blank" rel="noopener noreferrer">
+                Visitar el sitio
+                <ArrowUpRight className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+              </a>
+            </Button>
+            <p className="mt-9 max-w-[32rem] border-t-2 border-white/25 pt-5 text-pretty">
+              <span className="font-[640]">En desarrollo ahora:</span> el sitio de Chaco Implantes y la tienda online de
+              Neutron Tecnología.
+            </p>
+          </ServiceExample>
+        }
+        details={<ServiceDetails title="Lo que viene con cualquiera." included={included} questions={questions} />}
+      />
     </ServiceShell>
   );
 }

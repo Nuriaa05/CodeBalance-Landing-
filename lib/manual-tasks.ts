@@ -12,13 +12,22 @@ export const MAX_MINUTES = 120;
 export const DEFAULT_MINUTES = 30;
 export const WORKDAYS = 22;
 
-export const MANUAL_TASKS: readonly { id: ManualTaskId; label: string; phrase: string; solvedBy: SystemTypeId }[] = [
-  { id: "ventas", label: "Anotar ventas", phrase: "anotar ventas", solvedBy: "gestion" },
-  { id: "stock", label: "Contar stock", phrase: "contar stock", solvedBy: "gestion" },
-  { id: "presupuestos", label: "Armar presupuestos", phrase: "armar presupuestos", solvedBy: "automatizacion" },
-  { id: "copiar", label: "Copiar datos", phrase: "copiar datos de un lado a otro", solvedBy: "automatizacion" },
-  { id: "avisos", label: "Mandar avisos", phrase: "mandar avisos", solvedBy: "automatizacion" },
-  { id: "buscar", label: "Buscar datos", phrase: "buscar datos", solvedBy: "datos" },
+type ManualTask = {
+  id: ManualTaskId;
+  label: string;
+  phrase: string;
+  /** Qué pasa con la tarea cuando la toma el sistema. */
+  solution: string;
+  solvedBy: SystemTypeId;
+};
+
+export const MANUAL_TASKS: readonly ManualTask[] = [
+  { id: "ventas", label: "Anotar ventas", phrase: "anotar ventas", solution: "Se registran al cobrar", solvedBy: "gestion" },
+  { id: "stock", label: "Contar stock", phrase: "contar stock", solution: "Se descuenta solo", solvedBy: "gestion" },
+  { id: "presupuestos", label: "Armar presupuestos", phrase: "armar presupuestos", solution: "Salen de una plantilla", solvedBy: "automatizacion" },
+  { id: "copiar", label: "Copiar datos", phrase: "copiar datos de un lado a otro", solution: "Se copian solos", solvedBy: "automatizacion" },
+  { id: "avisos", label: "Mandar avisos", phrase: "mandar avisos", solution: "Se mandan solos", solvedBy: "automatizacion" },
+  { id: "buscar", label: "Buscar datos", phrase: "buscar datos", solution: "Están en un buscador", solvedBy: "datos" },
 ];
 
 export const SYSTEM_TYPES: readonly ServiceOption<SystemTypeId>[] = [

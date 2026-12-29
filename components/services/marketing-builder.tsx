@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   AD_FORMATS,
   AD_GOALS,
@@ -13,13 +13,14 @@ import {
 import { SERVICES } from "@/lib/services";
 import { AdPhone } from "./ad-phone";
 import { ChoiceRow } from "./choice-row";
+import type { ServiceBuilderProps } from "./service-builder";
 import { ServiceContact } from "./service-contact";
 import { ServiceHero } from "./service-hero";
 import { ServiceOptions } from "./service-options";
 
 const service = SERVICES.marketing;
 
-export function MarketingBuilder({ children }: { children: ReactNode }) {
+export function MarketingBuilder({ example, details }: ServiceBuilderProps) {
   const [plan, setPlan] = useState<AdPlan>({ goal: "consultas", hook: "oferta", format: "historia" });
   const { goal } = describeAd(plan);
   const message = createMarketingMessage(plan);
@@ -29,7 +30,7 @@ export function MarketingBuilder({ children }: { children: ReactNode }) {
       <ServiceHero
         service={service}
         titleLines={["Marketing digital", "para que te vean", "y te elijan."]}
-        intro="Publicidad y posicionamiento de marca. Armá un anuncio de muestra y mirá con qué número sabríamos si funciona."
+        intro="Publicidad y posicionamiento de marca. Elegí qué buscás, qué mostrás y dónde sale."
         controls={
           <div className="space-y-3">
             <ChoiceRow
@@ -37,7 +38,7 @@ export function MarketingBuilder({ children }: { children: ReactNode }) {
               name="objetivo"
               options={AD_GOALS}
               value={plan.goal}
-              side={service.side}
+              serviceId={service.id}
               onChange={(value) => setPlan((prev) => ({ ...prev, goal: value }))}
             />
             <ChoiceRow
@@ -45,7 +46,7 @@ export function MarketingBuilder({ children }: { children: ReactNode }) {
               name="mensaje"
               options={AD_HOOKS}
               value={plan.hook}
-              side={service.side}
+              serviceId={service.id}
               onChange={(value) => setPlan((prev) => ({ ...prev, hook: value }))}
             />
             <ChoiceRow
@@ -53,7 +54,7 @@ export function MarketingBuilder({ children }: { children: ReactNode }) {
               name="formato"
               options={AD_FORMATS}
               value={plan.format}
-              side={service.side}
+              serviceId={service.id}
               onChange={(value) => setPlan((prev) => ({ ...prev, format: value }))}
             />
           </div>
@@ -63,12 +64,13 @@ export function MarketingBuilder({ children }: { children: ReactNode }) {
         message={message}
         compareLabel="Comparar opciones"
       />
+      {example}
       <ServiceOptions
         service={service}
-        title="Dos formas de atraer clientes, y cuándo va cada una."
+        title="Vender ahora o que te recuerden."
         recommendedId={recommendMarketing(plan).id}
       />
-      {children}
+      {details}
       <ServiceContact service={service} title="¿Armamos tu campaña?" message={message} />
     </>
   );

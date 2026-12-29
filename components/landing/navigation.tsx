@@ -6,14 +6,19 @@ import { Button } from "@/components/ui/button";
 import { NAV_LINKS } from "./nav-links";
 import { WHATSAPP_CONTACT_MESSAGE, WhatsAppIcon } from "./whatsapp";
 import { WhatsAppLink } from "./whatsapp-link";
-import { Wordmark } from "./wordmark";
+import { Wordmark, type WordmarkTone } from "./wordmark";
+
+/** Botones del menú que se distinguen sobre cada portada. */
+const buttonTones = { color: "codigo", tinta: "tinta", clara: "clara" } as const satisfies Record<WordmarkTone, string>;
 
 type NavigationProps = {
   /** Vacío en el inicio. En las demás páginas, "/" para volver a sus secciones. */
   sectionBase?: "" | "/";
+  /** Color sobre la portada. Al bajar, el menú pasa a blanco y usa los del logo. */
+  tone?: WordmarkTone;
 };
 
-export function Navigation({ sectionBase = "" }: NavigationProps) {
+export function Navigation({ sectionBase = "", tone = "color" }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
@@ -63,16 +68,20 @@ export function Navigation({ sectionBase = "" }: NavigationProps) {
     };
   }, [isMenuOpen]);
 
+  const currentTone = isScrolled || isMenuOpen ? "color" : tone;
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className={`relative z-10 transition-[background-color,box-shadow] duration-300 ${
+        className={`relative z-10 transition-[background-color,box-shadow,color] duration-300 ${
+          currentTone === "clara" ? "text-white [--ring:#fff]" : ""
+        } ${
           isScrolled && !isMenuOpen ? "bg-white/92 shadow-[0_1px_0_rgb(11_19_51/0.1)] backdrop-blur-md" : ""
         }`}
       >
         <div className="contenedor flex h-[4.5rem] items-center justify-between gap-6">
           <a href={`${sectionBase}#inicio`} onClick={() => setIsMenuOpen(false)} aria-label="CodeBalance, inicio" className="text-2xl">
-            <Wordmark />
+            <Wordmark tone={currentTone} />
           </a>
 
           <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
@@ -84,7 +93,7 @@ export function Navigation({ sectionBase = "" }: NavigationProps) {
                   href={`${sectionBase}${link.href}`}
                   aria-current={isActive ? "location" : undefined}
                   className={`rounded-xl px-3.5 py-2 text-base transition-colors duration-200 ${
-                    isActive ? "bg-tinta/8 font-[640]" : "hover:bg-tinta/6"
+                    isActive ? "bg-current/8 font-[640]" : "hover:bg-current/8"
                   }`}
                 >
                   {link.name}
@@ -93,7 +102,7 @@ export function Navigation({ sectionBase = "" }: NavigationProps) {
             })}
           </nav>
 
-          <Button asChild size="sm" className="hidden lg:inline-flex">
+          <Button asChild size="sm" variant={buttonTones[currentTone]} className="hidden lg:inline-flex">
             <WhatsAppLink message={WHATSAPP_CONTACT_MESSAGE} label="Contactanos" location="navigation_desktop">
               <WhatsAppIcon />
               Escribinos
@@ -106,7 +115,9 @@ export function Navigation({ sectionBase = "" }: NavigationProps) {
             aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={isMenuOpen}
             aria-controls="menu-mobile"
-            className="pesa pesa-tinta pesa-boton grid h-11 w-11 place-items-center pb-1 lg:hidden"
+            className={`pesa pesa-boton grid h-11 w-11 place-items-center pb-1 lg:hidden ${
+              currentTone === "clara" ? "pesa-clara" : "pesa-tinta"
+            }`}
           >
             {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>

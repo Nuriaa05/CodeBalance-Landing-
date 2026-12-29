@@ -5,11 +5,11 @@ export type SearchFixId = "titulo" | "descripcion" | "direccion" | "paginas" | "
 export type SeoTypeId = "tecnico" | "contenido" | "diseno";
 
 export const SEARCH_FIXES: readonly { id: SearchFixId; label: string; phrase: string; solvedBy: SeoTypeId }[] = [
-  { id: "titulo", label: "Título claro", phrase: "el título", solvedBy: "contenido" },
+  { id: "titulo", label: "Título", phrase: "el título", solvedBy: "contenido" },
   { id: "descripcion", label: "Descripción", phrase: "la descripción", solvedBy: "contenido" },
-  { id: "direccion", label: "Dirección prolija", phrase: "la dirección de las páginas", solvedBy: "tecnico" },
-  { id: "paginas", label: "Páginas ordenadas", phrase: "el orden de las páginas", solvedBy: "tecnico" },
-  { id: "foto", label: "Foto propia", phrase: "las fotos", solvedBy: "diseno" },
+  { id: "direccion", label: "Dirección", phrase: "la dirección de las páginas", solvedBy: "tecnico" },
+  { id: "paginas", label: "Páginas", phrase: "el orden de las páginas", solvedBy: "tecnico" },
+  { id: "foto", label: "Foto", phrase: "las fotos", solvedBy: "diseno" },
 ];
 
 export const SEO_TYPES: readonly ServiceOption<SeoTypeId>[] = [
@@ -73,6 +73,30 @@ export function buildSearchResult({ offer, city }: SearchSubject, fixes: readonl
       ? `${capitalize(what)} en ${where}. Mirá opciones, precios y cómo pedir. Respondemos por WhatsApp.`
       : "Bienvenidos a nuestro sitio web. Inicio. Nosotros. Galería. Contacto. Todos los derechos…",
   };
+}
+
+/** Otros resultados de la misma búsqueda, para tener con qué comparar. */
+export function buildOtherResults({ offer, city }: SearchSubject): Omit<SearchResult, "query">[] {
+  const what = capitalize(cleanText(offer) || EXAMPLE_OFFER);
+  const where = cleanText(city) || EXAMPLE_CITY;
+
+  return [
+    {
+      title: `${what}: lista de negocios`,
+      address: "unaguia.com › listado",
+      description: `Direcciones y teléfonos en ${where} y alrededores.`,
+    },
+    {
+      title: `${what}, consejos para elegir`,
+      address: "unblog.com › notas",
+      description: "Qué mirar antes de decidirte y qué preguntar.",
+    },
+    {
+      title: `${what}: preguntas frecuentes`,
+      address: "unforo.com › preguntas",
+      description: "Respuestas de personas que ya compraron.",
+    },
+  ];
 }
 
 /** Gana el tipo con más arreglos elegidos. En empate, el orden de SEO_TYPES. */

@@ -8,41 +8,53 @@ type ServiceOptionsProps = {
   recommendedId?: string;
 };
 
+const columns: Record<number, string> = {
+  2: "xl:grid-cols-2",
+  3: "xl:grid-cols-3",
+  4: "xl:grid-cols-4",
+};
+
+/** Las opciones se apoyan en el piso como pesas, y la recomendada sobresale. */
 export function ServiceOptions({ service, title, recommendedId }: ServiceOptionsProps) {
-  const tone = SERVICE_TONES[service.side];
+  const tone = SERVICE_TONES[service.id];
 
   return (
-    <section id="opciones" className="bg-white py-20 lg:py-32">
+    <section id="opciones" className="bg-white py-20 lg:py-28">
       <div className="contenedor">
-        <h2 className="titular titulo-seccion sube max-w-[56rem]">{title}</h2>
+        <h2 className="titular titulo-interior sube max-w-[44rem]">{title}</h2>
 
-        <ul className="mt-10 lg:mt-16">
+        <ul
+          className={`mt-8 grid gap-3 lg:mt-12 xl:gap-4 xl:border-b-[3px] xl:border-tinta ${columns[service.options.length]}`}
+        >
           {service.options.map((option) => {
             const isRecommended = option.id === recommendedId;
             return (
-              <li key={option.id} className="border-t-2 border-tinta/12 py-2 last:border-b-2">
+              <li key={option.id} className="xl:row-span-3 xl:grid xl:grid-rows-subgrid">
                 <div
-                  className={`grid gap-x-14 gap-y-3 rounded-2xl px-4 py-6 transition-colors duration-500 max-sm:-mx-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-6 lg:py-8 ${
-                    isRecommended ? tone.background : ""
+                  className={`grid gap-x-12 gap-y-4 rounded-2xl p-6 text-[1.0625rem] leading-relaxed transition-colors duration-500 md:max-xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-xl:p-8 xl:row-span-3 xl:grid-rows-subgrid xl:rounded-b-none xl:p-7 ${
+                    isRecommended ? tone.option : tone.optionRest
+                  } ${
+                    // Las demás dejan arriba el lugar de la etiqueta (3 rem).
+                    recommendedId && !isRecommended ? "xl:mt-12" : ""
                   }`}
                 >
-                  <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2 self-start">
-                    <h3 className="text-[1.625rem] font-[720] leading-tight tracking-[-0.03em] [font-stretch:106%] lg:text-[2rem]">
+                  <div className="md:max-xl:row-span-2">
+                    {isRecommended && (
+                      <p className="mb-3 flex h-9">
+                        <span className="pesa pesa-clara cae inline-flex items-center px-3 pb-1 text-[15px]">
+                          Te conviene
+                        </span>
+                      </p>
+                    )}
+                    <h3 className="text-[1.625rem] font-[720] leading-[1.1] tracking-[-0.03em] text-balance [font-stretch:106%]">
                       {option.name}
                     </h3>
-                    {isRecommended && (
-                      <span className={`pesa cae inline-flex h-9 items-center px-3 pb-1 text-[15px] ${tone.pesa}`}>
-                        Te conviene
-                      </span>
-                    )}
                   </div>
-                  <div className="max-w-[38rem] space-y-3 text-[1.0625rem] leading-relaxed text-pretty lg:text-lg">
-                    <p>{option.description}</p>
-                    <p>
-                      <span className="font-[640]">Va para vos si:</span> {option.fit.charAt(0).toLowerCase()}
-                      {option.fit.slice(1)}
-                    </p>
-                  </div>
+                  <p className="max-w-[36rem] text-pretty">{option.description}</p>
+                  <p className="border-t-2 border-current/15 pt-4 text-pretty">
+                    <span className="font-[640]">Va para vos si:</span> {option.fit.charAt(0).toLowerCase()}
+                    {option.fit.slice(1)}
+                  </p>
                 </div>
               </li>
             );

@@ -57,19 +57,21 @@ const questions = [
 export default function EstrategiaFinancieraPage() {
   return (
     <ServiceShell service={service}>
-      <FinanceBuilder>
-        <ServiceExample
-          service={service}
-          title="Sumarle un porcentaje no alcanza."
-          text="Si a lo que te cuesta $ 10.000 le sumás 30 %, no ganás 30 %: ganás 23 %. Mové los números y mirá a cuánto tendrías que venderlo."
-          visual={
-            <div className="flex lg:justify-end">
-              <PriceDemo />
-            </div>
-          }
-        />
-        <ServiceDetails title="Cómo miramos tus números." included={included} questions={questions} />
-      </FinanceBuilder>
+      <FinanceBuilder
+        example={
+          <ServiceExample
+            service={service}
+            title="Sumarle un porcentaje no alcanza."
+            text="Si a lo que te cuesta $ 10.000 le sumás 30 %, no ganás 30 %: ganás 23 %. Mové los números y mirá a cuánto tendrías que venderlo."
+            visual={
+              <div className="flex lg:justify-end">
+                <PriceDemo />
+              </div>
+            }
+          />
+        }
+        details={<ServiceDetails title="Cómo miramos tus números." included={included} questions={questions} />}
+      />
     </ServiceShell>
   );
 }

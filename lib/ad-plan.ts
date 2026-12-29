@@ -34,26 +34,30 @@ type AdGoal = {
   action: string;
   metric: string;
   detail: string;
+  /** Lo que se busca que pase del otro lado, en orden. */
+  replies: readonly string[];
   solvedBy: MarketingTypeId;
 };
 
 export const AD_GOALS: readonly AdGoal[] = [
   {
     id: "consultas",
-    label: "Que me escriban",
+    label: "Consultas",
     phrase: "que me escriban más clientes",
     action: "Escribinos",
     metric: "Mediríamos cuánto cuesta cada consulta.",
     detail: "Probamos versiones y el presupuesto va a la que trae más mensajes.",
+    replies: ["¿Hacen envíos?", "¿Cómo pago?"],
     solvedBy: "publicidad",
   },
   {
     id: "conocer",
-    label: "Que me conozcan",
+    label: "Que me vean",
     phrase: "que me conozca más gente",
     action: "Ver más",
     metric: "Mediríamos a cuánta gente nueva llega.",
     detail: "Y cuántos se quedan a mirar. Sirve para que te tengan presente antes de necesitarte.",
+    replies: ["Te vio por primera vez", "Guardó tu anuncio", "Se lo pasó a alguien"],
     solvedBy: "marca",
   },
   {
@@ -63,14 +67,25 @@ export const AD_GOALS: readonly AdGoal[] = [
     action: "Comprar de nuevo",
     metric: "Mediríamos cuántos vuelven a comprar.",
     detail: "Le hablamos a quienes ya te conocen, con un motivo para volver.",
+    replies: ["Ya te había comprado", "Vio que hay algo nuevo", "Compró otra vez"],
     solvedBy: "publicidad",
   },
 ];
 
-export const AD_HOOKS: readonly { id: AdHookId; label: string; phrase: string; headline: string; line: string }[] = [
-  { id: "oferta", label: "Una oferta", phrase: "una oferta", headline: "20 % off", line: "Solo por esta semana" },
-  { id: "novedad", label: "Algo nuevo", phrase: "algo nuevo", headline: "Recién llegado", line: "Conocelo antes que nadie" },
-  { id: "proceso", label: "Cómo lo hago", phrase: "cómo trabajo", headline: "Así se hace", line: "Hecho por nosotros, paso a paso" },
+type AdHook = {
+  id: AdHookId;
+  label: string;
+  phrase: string;
+  headline: string;
+  line: string;
+  /** Lo primero que pregunta quien escribe por ese anuncio. */
+  question: string;
+};
+
+export const AD_HOOKS: readonly AdHook[] = [
+  { id: "oferta", label: "Una oferta", phrase: "una oferta", headline: "20 % off", line: "Solo por esta semana", question: "¿Sigue la oferta?" },
+  { id: "novedad", label: "Algo nuevo", phrase: "algo nuevo", headline: "Recién llegado", line: "Conocelo antes que nadie", question: "¿Ya lo tienen?" },
+  { id: "proceso", label: "Cómo lo hago", phrase: "cómo trabajo", headline: "Así se hace", line: "Hecho por nosotros, paso a paso", question: "¿Hacen a pedido?" },
 ];
 
 export const AD_FORMATS: readonly { id: AdFormatId; label: string; phrase: string }[] = [
@@ -90,6 +105,12 @@ export const describeAd = ({ goal, hook, format }: AdPlan) => ({
   hook: pick(AD_HOOKS, hook),
   format: pick(AD_FORMATS, format),
 });
+
+/** Reacciones que busca el anuncio. Si el objetivo es que escriban, la primera es sobre lo que se muestra. */
+export function getAdReplies(plan: AdPlan): readonly string[] {
+  const { goal, hook } = describeAd(plan);
+  return goal.id === "consultas" ? [hook.question, ...goal.replies] : goal.replies;
+}
 
 export const recommendMarketing = (plan: AdPlan): ServiceOption<MarketingTypeId> =>
   findOption(MARKETING_TYPES, describeAd(plan).goal.solvedBy);

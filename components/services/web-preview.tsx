@@ -1,26 +1,60 @@
-"use client";
-
-import { ShoppingCart } from "lucide-react";
+import {
+  Backpack,
+  CakeSlice,
+  CalendarCheck,
+  ClipboardList,
+  Coffee,
+  Glasses,
+  Pizza,
+  Shirt,
+  ShoppingCart,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
 import { WhatsAppIcon } from "@/components/landing/whatsapp";
 import { pesos } from "@/lib/format";
-import type { WebPartId } from "@/lib/web-parts";
+import { getBusinessKind, type BusinessKindId, type WebPartId } from "@/lib/web-parts";
 import { Slot } from "./slot";
 
-const products = [
-  { id: "a", price: 8500, tone: "bg-azul" },
-  { id: "b", price: 12000, tone: "bg-pomelo" },
-  { id: "c", price: 6200, tone: "bg-tinta" },
-];
-const hours = ["9:00", "10:30", "12:00"];
+const looks: Record<BusinessKindId, { hero: string; circle: string; action: string; icons: readonly LucideIcon[] }> = {
+  comercio: {
+    hero: "bg-cielo text-tinta",
+    circle: "bg-azul text-white",
+    action: "bg-azul text-white",
+    icons: [Shirt, Backpack, Glasses],
+  },
+  profesional: {
+    hero: "bg-tinta text-white",
+    circle: "bg-cielo text-tinta",
+    action: "bg-white text-tinta",
+    icons: [ClipboardList, CalendarCheck, Video],
+  },
+  comida: {
+    hero: "bg-pomelo-suave text-tinta",
+    circle: "bg-pomelo text-tinta",
+    action: "bg-tinta text-white",
+    icons: [Pizza, CakeSlice, Coffee],
+  },
+};
+/** Partes que ocupan un renglón entero de la página. */
+const BARS: readonly WebPartId[] = ["pagos", "turnos", "usuarios", "whatsapp"];
+const tiles = ["bg-cielo text-azul-hondo", "bg-pomelo-suave text-pomelo-hondo", "bg-tinta text-white"];
+
+type PagePreviewProps = { kind: BusinessKindId; parts: readonly WebPartId[] };
 
 /** Página de muestra. Es decorativa: el resultado también se dice en texto. */
-export function PagePreview({ parts }: { parts: readonly WebPartId[] }) {
+export function PagePreview({ kind, parts }: PagePreviewProps) {
   const has = (id: WebPartId) => parts.includes(id);
+  const { site } = getBusinessKind(kind);
+  const { hero, circle, action, icons } = looks[kind];
+  const MainIcon = icons[0];
+  // Con tantas partes a la portada le queda un renglón: el dibujo no entra.
+  const isTight = has("catalogo") && BARS.filter(has).length > 2;
 
   return (
     <div
       aria-hidden="true"
-      className="relative flex max-h-full w-full flex-col rounded-t-[1.25rem] border-[3px] border-b-0 border-tinta bg-white p-2.5 pb-3 text-[13px] leading-none text-tinta"
+      className="flex min-h-[27rem] w-full flex-col rounded-t-[1.25rem] border-[3px] border-b-0 border-tinta bg-white p-2.5 pb-3 text-[13px] leading-none text-tinta lg:h-full lg:min-h-0"
     >
       <div className="flex h-7 shrink-0 items-center gap-1.5 px-1.5">
         <span className="h-2.5 w-2.5 rounded-full bg-tinta/20" />
@@ -30,13 +64,15 @@ export function PagePreview({ parts }: { parts: readonly WebPartId[] }) {
       </div>
 
       <div className="mt-1 flex h-9 shrink-0 items-center gap-3 px-1.5">
-        <span className="whitespace-nowrap text-[15px] font-[720] tracking-[-0.03em]">Tu negocio</span>
+        <span key={kind} className="aparece whitespace-nowrap text-[15px] font-[720] tracking-[-0.03em]">
+          {site.name}
+        </span>
         <span
           className={`flex gap-3 text-grafito transition-opacity duration-300 ${has("secciones") ? "" : "opacity-0"}`}
         >
-          <span>Servicios</span>
-          <span className="max-[389px]:hidden">Nosotros</span>
-          <span className="max-sm:hidden lg:max-xl:hidden">Contacto</span>
+          <span>{site.sections[0]}</span>
+          <span className="max-[389px]:hidden">{site.sections[1]}</span>
+          <span className="max-sm:hidden lg:max-xl:hidden">{site.sections[2]}</span>
         </span>
         <span className="ml-auto flex items-center gap-2.5">
           {has("usuarios") && <span className="cae rounded-lg bg-tinta px-2.5 py-1.5 font-[640] text-white">Ana</span>}
@@ -44,28 +80,66 @@ export function PagePreview({ parts }: { parts: readonly WebPartId[] }) {
         </span>
       </div>
 
-      <div className="mt-1 flex min-h-[3.75rem] flex-[0_1_8rem] items-center justify-between gap-4 rounded-xl bg-cielo px-4">
-        <span className="max-w-[11rem] text-lg font-[720] leading-[1.05] tracking-[-0.03em] sm:text-xl">
-          Lo que hacés, en una frase
+      {/* La portada ocupa lo que sobra: cada parte que se suma le pide lugar. */}
+      <div
+        className={`relative mt-1 min-h-[3.75rem] flex-1 overflow-hidden rounded-xl transition-colors duration-500 ${hero}`}
+      >
+        {!isTight && (
+          <span
+            key={kind}
+            className={`cae absolute -right-6 top-1/2 -mt-20 grid h-40 w-40 place-items-center rounded-full max-[389px]:-right-12 sm:-mt-24 sm:h-48 sm:w-48 ${circle}`}
+          >
+            <MainIcon className="h-20 w-20 sm:h-24 sm:w-24" strokeWidth={1.4} />
+          </span>
+        )}
+        <span
+          className={`absolute inset-0 flex px-4 ${
+            isTight ? "items-center justify-between gap-3" : "flex-col items-start justify-center gap-4"
+          }`}
+        >
+          <span
+            className={`font-[720] leading-[1.05] tracking-[-0.03em] ${
+              isTight
+                ? "text-lg"
+                : "max-w-[10.5rem] text-[1.375rem] max-[359px]:max-w-[8rem] max-[359px]:text-lg sm:max-w-[13rem] sm:text-[1.625rem] lg:max-xl:max-w-[9.5rem] lg:max-xl:text-xl"
+            }`}
+          >
+            {site.headline}
+          </span>
+          <span className={`shrink-0 rounded-lg px-3 py-2.5 font-[640] ${action}`}>{site.action}</span>
         </span>
-        <span className="rounded-lg bg-azul px-3 py-2.5 font-[640] text-white">Consultar</span>
       </div>
 
       <Slot isOn={has("catalogo")}>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          {products.map((product) => (
-            <div key={product.id} className="rounded-xl bg-algodon p-1.5">
-              <div className={`h-10 rounded-lg ${product.tone}`} />
-              <p className="px-0.5 pb-0.5 pt-2 font-[640] tabular-nums">{pesos.format(product.price)}</p>
-            </div>
-          ))}
+          {site.products.map((product, index) => {
+            const Icon = icons[index];
+            return (
+              <div key={product.name} className="rounded-xl bg-algodon p-1.5">
+                <div
+                  className={`grid h-16 place-items-center rounded-lg lg:[@media(max-height:820px)]:h-10 ${tiles[index]} ${
+                    parts.length > 4 ? "lg:h-10" : ""
+                  }`}
+                >
+                  <Icon className="h-7 w-7" strokeWidth={1.8} />
+                </div>
+                <p className="flex flex-wrap justify-between gap-x-1 gap-y-1 px-0.5 pb-0.5 pt-2">
+                  <span className="text-grafito max-sm:hidden lg:max-xl:hidden">{product.name}</span>
+                  <span className="font-[640] tabular-nums">{pesos.format(product.price)}</span>
+                </p>
+              </div>
+            );
+          })}
         </div>
       </Slot>
 
       <Slot isOn={has("pagos")}>
         <div className="mt-2 flex h-11 items-center justify-between rounded-xl bg-algodon pl-3.5 pr-1.5">
           <span className="text-grafito">
-            2 productos, <strong className="font-[640] tabular-nums text-tinta">{pesos.format(20500)}</strong>
+            Total{" "}
+            <strong className="font-[640] tabular-nums text-tinta">
+              {pesos.format(site.products[0].price + site.products[1].price)}
+            </strong>
           </span>
           <span className="rounded-lg bg-tinta px-3.5 py-2.5 font-[640] text-white">Pagar</span>
         </div>
@@ -73,11 +147,11 @@ export function PagePreview({ parts }: { parts: readonly WebPartId[] }) {
 
       <Slot isOn={has("turnos")}>
         <div className="mt-2 flex h-11 items-center gap-1.5 rounded-xl bg-algodon pl-3.5 pr-1.5">
-          <span className="mr-auto text-grafito">Martes 14</span>
-          {hours.map((hour, index) => (
+          <span className="mr-auto text-grafito">{site.booking.label}</span>
+          {site.booking.hours.map((hour, index) => (
             <span
               key={hour}
-              className={`rounded-lg px-2.5 py-2.5 font-[640] tabular-nums ${index === 1 ? "bg-pomelo" : "bg-white"}`}
+              className={`rounded-lg px-2.5 py-2.5 font-[640] tabular-nums lg:max-xl:px-2 ${index === 1 ? "bg-pomelo" : "bg-white"}`}
             >
               {hour}
             </span>
@@ -88,7 +162,7 @@ export function PagePreview({ parts }: { parts: readonly WebPartId[] }) {
       <Slot isOn={has("usuarios")}>
         <div className="mt-2 flex h-11 items-center gap-2.5 rounded-xl bg-algodon px-3.5">
           <span className="font-[640]">Hola, Ana.</span>
-          <span className="text-grafito">Tu pedido está en camino</span>
+          <span className="text-grafito">{site.account}</span>
         </div>
       </Slot>
 

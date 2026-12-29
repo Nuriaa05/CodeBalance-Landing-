@@ -57,15 +57,17 @@ const questions = [
 export default function PosicionamientoSeoPage() {
   return (
     <ServiceShell service={service}>
-      <SeoBuilder>
-        <ServiceExample
-          service={service}
-          title="Probalo con esta misma página."
-          text="Esto es parte de lo que lee un buscador antes de mostrarte. Tocá el botón y lo revisamos en vivo, sobre la página que estás mirando."
-          visual={<PageAudit />}
-        />
-        <ServiceDetails title="Qué trabajamos en tu sitio." included={included} questions={questions} />
-      </SeoBuilder>
+      <SeoBuilder
+        example={
+          <ServiceExample
+            service={service}
+            title="Probalo con esta misma página."
+            text="Esto es parte de lo que lee un buscador antes de mostrarte. Tocá el botón y lo revisamos en vivo, sobre la página que estás mirando."
+            visual={<PageAudit />}
+          />
+        }
+        details={<ServiceDetails title="Qué trabajamos en tu sitio." included={included} questions={questions} />}
+      />
     </ServiceShell>
   );
 }

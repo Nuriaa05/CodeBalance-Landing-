@@ -5,6 +5,7 @@ import { FooterSection } from "@/components/landing/footer-section";
 import { Navigation } from "@/components/landing/navigation";
 import type { Service } from "@/lib/services";
 import { SHARE_IMAGE, SITE_NAME, SITE_URL, createServiceData, serializeStructuredData } from "@/lib/site";
+import { SERVICE_TONES } from "./tone";
 
 export function createServiceMetadata({ path, title, description }: Service): Metadata {
   return {
@@ -40,7 +41,7 @@ export function ServiceShell({ service, children }: { service: Service; children
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeStructuredData(structuredData) }}
       />
-      <Navigation sectionBase="/" />
+      <Navigation sectionBase="/" tone={SERVICE_TONES[service.id].nav} />
       <main>{children}</main>
       <FooterSection sectionBase="/" />
       <FloatingWhatsAppButton />

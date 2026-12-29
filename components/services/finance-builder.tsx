@@ -1,18 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { analyzeSales, createFinanceMessage, describeSales, recommendFinance, type SalesInput } from "@/lib/break-even";
 import { pesos } from "@/lib/format";
 import { SERVICES } from "@/lib/services";
 import { RangeField } from "./range-field";
 import { SalesWall, WALL_CAPACITY } from "./sales-wall";
+import type { ServiceBuilderProps } from "./service-builder";
 import { ServiceContact } from "./service-contact";
 import { ServiceHero } from "./service-hero";
 import { ServiceOptions } from "./service-options";
 
 const service = SERVICES.finanzas;
 
-export function FinanceBuilder({ children }: { children: ReactNode }) {
+export function FinanceBuilder({ example, details }: ServiceBuilderProps) {
   const [input, setInput] = useState<SalesInput>({ price: 12000, unitCost: 7000, fixedCosts: 300000, sales: 80 });
   const analysis = analyzeSales(input);
   const message = createFinanceMessage(analysis);
@@ -23,9 +24,9 @@ export function FinanceBuilder({ children }: { children: ReactNode }) {
       <ServiceHero
         service={service}
         titleLines={["Vendés bien.", "Ahora sabé", "cuánto te queda."]}
-        intro="Precios, costos, proyecciones e impuestos, con una contadora en el equipo. Poné tus números y mirá desde qué venta empezás a ganar."
+        intro="Precios, costos, proyecciones e impuestos, con una contadora en el equipo. Cada bloque es una venta: mirá desde cuál empezás a ganar."
         controls={
-          <div role="group" aria-label="Tus números" className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <div role="group" aria-label="Tus números del mes" className="grid gap-x-5 gap-y-3 min-[360px]:grid-cols-2 sm:gap-x-8">
             <RangeField
               label="Vendés a"
               display={pesos.format(input.price)}
@@ -45,7 +46,7 @@ export function FinanceBuilder({ children }: { children: ReactNode }) {
               onChange={update("unitCost")}
             />
             <RangeField
-              label="Gastos fijos al mes"
+              label="Gastos fijos"
               display={pesos.format(input.fixedCosts)}
               value={input.fixedCosts}
               min={0}
@@ -54,7 +55,7 @@ export function FinanceBuilder({ children }: { children: ReactNode }) {
               onChange={update("fixedCosts")}
             />
             <RangeField
-              label="Ventas al mes"
+              label="Ventas"
               display={String(input.sales)}
               value={input.sales}
               min={0}
@@ -71,10 +72,11 @@ export function FinanceBuilder({ children }: { children: ReactNode }) {
       />
       <ServiceOptions
         service={service}
-        title="Tres frentes de tus números, y cuándo va cada uno."
+        title="Tres frentes de tus números."
         recommendedId={recommendFinance(analysis).id}
       />
-      {children}
+      {example}
+      {details}
       <ServiceContact
         service={service}
         title="¿Hacemos tus números?"

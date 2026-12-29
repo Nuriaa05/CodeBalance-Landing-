@@ -56,10 +56,10 @@ const questions = [
 export default function SistemasPage() {
   return (
     <ServiceShell service={service}>
-      <SystemsBuilder>
-        <SystemsExample />
-        <ServiceDetails title="Lo que viene con el sistema." included={included} questions={questions} />
-      </SystemsBuilder>
+      <SystemsBuilder
+        example={<SystemsExample />}
+        details={<ServiceDetails title="Lo que viene con el sistema." included={included} questions={questions} />}
+      />
     </ServiceShell>
   );
 }

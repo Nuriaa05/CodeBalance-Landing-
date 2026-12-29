@@ -1,4 +1,4 @@
-import type { NeedSide } from "@/lib/brief";
+import type { ServiceId } from "@/lib/services";
 import { SERVICE_TONES } from "./tone";
 
 type ChoiceRowProps<Id extends string> = {
@@ -6,18 +6,18 @@ type ChoiceRowProps<Id extends string> = {
   name: string;
   options: readonly { id: Id; label: string }[];
   value: Id;
-  side: NeedSide;
+  serviceId: ServiceId;
   onChange: (id: Id) => void;
 };
 
 /** Elegir una sola: radios de verdad, con forma de pesa. */
-export function ChoiceRow<Id extends string>({ legend, name, options, value, side, onChange }: ChoiceRowProps<Id>) {
+export function ChoiceRow<Id extends string>({ legend, name, options, value, serviceId, onChange }: ChoiceRowProps<Id>) {
   return (
     <fieldset className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[6rem_1fr] sm:items-center">
-      <legend className="float-left text-[15px] sm:contents">
+      <legend className="float-left text-[15px] max-sm:sr-only sm:contents">
         <span>{legend}</span>
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-[359px]:gap-1.5">
         {options.map((option) => (
           <label key={option.id} className="relative">
             <input
@@ -29,8 +29,8 @@ export function ChoiceRow<Id extends string>({ legend, name, options, value, sid
               className="peer sr-only"
             />
             <span
-              className={`pesa pesa-boton inline-flex h-11 cursor-pointer items-center px-3 pb-1 text-[15px] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-azul ${
-                option.id === value ? SERVICE_TONES[side].pesa : "pesa-clara"
+              className={`pesa pesa-boton inline-flex h-11 cursor-pointer items-center px-3 pb-1 text-[15px] max-[359px]:px-2 max-[359px]:text-[13px] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ring ${
+                option.id === value ? SERVICE_TONES[serviceId].chip : "pesa-clara"
               }`}
             >
               {option.label}

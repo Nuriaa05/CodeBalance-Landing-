@@ -12,14 +12,16 @@ export function ServiceContact({
   message,
   note = "Es lo que marcaste arriba. Lo podés cambiar antes de enviarlo.",
 }: ServiceContactProps) {
+  const tone = SERVICE_TONES[service.id];
+
   return (
     <section
       id="contacto"
-      className={`nivela-seccion pb-20 pt-[calc(clamp(40px,9vw,130px)+2rem)] lg:pb-28 ${SERVICE_TONES[service.side].background}`}
+      className={`nivela-seccion pb-20 pt-[calc(clamp(40px,9vw,130px)+2rem)] lg:pb-28 ${tone.contact}`}
     >
       <div className="contenedor">
-        <h2 className="titular titulo-seccion">{title}</h2>
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-end lg:gap-14">
+        <h2 className="titular titulo-interior">{title}</h2>
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-end lg:gap-14">
           <div className="relative rounded-[1.75rem] rounded-bl-none bg-white p-6 sm:p-10">
             <svg viewBox="0 0 28 28" className="absolute -bottom-[27px] left-0 h-7 w-7" aria-hidden="true">
               <path d="M0 0h28C22 4 8 10 0 28Z" fill="#fff" />
@@ -29,7 +31,7 @@ export function ServiceContact({
             </p>
           </div>
           <div className="pt-4 lg:pt-0">
-            <Button asChild size="lg" variant={service.side} className="w-full">
+            <Button asChild size="lg" variant={tone.contactAction} className="w-full">
               <WhatsAppLink
                 message={message}
                 label={`Enviar consulta de ${service.name}`}

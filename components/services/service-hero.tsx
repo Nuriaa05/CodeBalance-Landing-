@@ -30,10 +30,12 @@ export function ServiceHero({
   message,
   compareLabel,
 }: ServiceHeroProps) {
+  const tone = SERVICE_TONES[service.id];
+
   return (
     <section
       id="inicio"
-      className={`flex flex-col overflow-x-clip pt-[4.5rem] lg:min-h-[calc(100svh-5.5rem)] ${SERVICE_TONES[service.side].background}`}
+      className={`flex flex-col overflow-x-clip pt-[4.5rem] lg:min-h-[calc(100svh-5.5rem)] ${tone.hero}`}
     >
       <div className="contenedor grid flex-1 grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 pt-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-8">
         <div className="lg:pb-12">
@@ -58,7 +60,7 @@ export function ServiceHero({
               </span>
             ))}
           </h1>
-          <p className="bajada mt-5 max-w-[34rem] text-tinta/85">{intro}</p>
+          <p className="bajada mt-5 max-w-[34rem] opacity-90">{intro}</p>
 
           <div className="mt-6 max-w-[36rem]">{controls}</div>
         </div>
@@ -66,7 +68,7 @@ export function ServiceHero({
         <div className="flex items-end lg:h-[clamp(28rem,60svh,31rem)] lg:self-end">{stage}</div>
       </div>
 
-      <div className="border-t-[3px] border-tinta bg-white">
+      <div className="border-t-[3px] border-tinta bg-white text-tinta [--ring:var(--azul)]">
         <div className="contenedor flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-6">
           <div aria-live="polite" className="lg:max-w-[42rem]">
             <p className="text-2xl font-[720] tracking-[-0.025em] text-balance [font-stretch:106%]">{result.title}</p>

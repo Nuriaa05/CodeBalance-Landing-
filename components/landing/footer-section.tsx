@@ -14,6 +14,8 @@ const socialLinks = [
   { name: "Gmail", href: `mailto:${CONTACT_EMAIL}`, icon: siGmail, contactMethod: "email" },
 ] as const;
 
+const listTitle = "mb-3 text-[15px] text-white/70";
+
 export function FooterSection({ sectionBase = "" }: { sectionBase?: "" | "/" }) {
   return (
     <footer className="overflow-hidden bg-tinta pt-16 text-white lg:pt-24">
@@ -26,7 +28,10 @@ export function FooterSection({ sectionBase = "" }: { sectionBase?: "" | "/" }) 
             </p>
             <p>Estamos en Resistencia, Chaco, y trabajamos a distancia con todo el mundo.</p>
           </div>
-          <nav aria-label="Servicios">
+          <nav aria-labelledby="pie-servicios">
+            <h2 id="pie-servicios" className={listTitle}>
+              Servicios
+            </h2>
             <ul className="space-y-1">
               {SERVICE_LIST.map((service) => (
                 <li key={service.id}>
@@ -37,7 +42,10 @@ export function FooterSection({ sectionBase = "" }: { sectionBase?: "" | "/" }) 
               ))}
             </ul>
           </nav>
-          <nav aria-label="Secciones">
+          <nav aria-labelledby="pie-agencia">
+            <h2 id="pie-agencia" className={listTitle}>
+              La agencia
+            </h2>
             <ul className="space-y-1">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
@@ -48,34 +56,37 @@ export function FooterSection({ sectionBase = "" }: { sectionBase?: "" | "/" }) 
               ))}
             </ul>
           </nav>
-          <ul className="space-y-1">
-            {socialLinks.map((link) => {
-              const isExternal = link.href.startsWith("http");
-              return (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    target={isExternal ? "_blank" : undefined}
-                    rel={isExternal ? "noopener noreferrer" : undefined}
-                    onClick={() => {
-                      if (!link.contactMethod) return;
-                      trackMetaPixelContactLeadClick({
-                        label: link.name,
-                        location: "footer_social",
-                        method: link.contactMethod,
-                      });
-                    }}
-                    className="inline-flex items-center gap-3 py-1.5 underline-offset-4 hover:underline"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
-                      <path d={link.icon.path} fill="currentColor" />
-                    </svg>
-                    {link.name}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="max-md:col-span-2">
+            <h2 className={listTitle}>Contacto</h2>
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 md:flex-col">
+              {socialLinks.map((link) => {
+                const isExternal = link.href.startsWith("http");
+                return (
+                  <li key={link.name}>
+                    <a
+                      href={link.href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      onClick={() => {
+                        if (!link.contactMethod) return;
+                        trackMetaPixelContactLeadClick({
+                          label: link.name,
+                          location: "footer_social",
+                          method: link.contactMethod,
+                        });
+                      }}
+                      className="inline-flex items-center gap-3 py-1.5 underline-offset-4 hover:underline"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
+                        <path d={link.icon.path} fill="currentColor" />
+                      </svg>
+                      {link.name}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
 
         <p className="mt-16 text-[15px] text-white/70 lg:mt-24">© CodeBalance. Todos los derechos reservados.</p>
@@ -84,7 +95,7 @@ export function FooterSection({ sectionBase = "" }: { sectionBase?: "" | "/" }) 
           aria-label="CodeBalance, volver al inicio"
           className="-mb-[0.13em] mt-4 block text-[clamp(2.6rem,14vw,12.2rem)] leading-[0.95]"
         >
-          <Wordmark onDark className="tracking-[-0.055em]" />
+          <Wordmark tone="clara" className="tracking-[-0.055em]" />
         </a>
       </div>
     </footer>

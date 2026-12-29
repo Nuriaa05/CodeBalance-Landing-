@@ -58,25 +58,27 @@ const questions = [
 export default function MarketingDigitalPage() {
   return (
     <ServiceShell service={service}>
-      <MarketingBuilder>
-        <ServiceExample
-          service={service}
-          title="Mirá este trabajo."
-          text="Hicimos el marketing de Neutron Tecnología, que vende accesorios para celulares, para darle mayor presencia digital. Tocá las fundas."
-          visual={<PhoneCasesVisual />}
-        >
-          <Button asChild variant="tinta" className="mt-7">
-            <a href="https://www.instagram.com/nraccesoriosok/" target="_blank" rel="noopener noreferrer">
-              Ver el Instagram
-              <ArrowUpRight className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
-            </a>
-          </Button>
-          <p className="mt-9 max-w-[32rem] border-t-2 border-tinta/20 pt-5 text-pretty">
-            <span className="font-[640]">En desarrollo ahora:</span> su tienda online.
-          </p>
-        </ServiceExample>
-        <ServiceDetails title="Lo que viene con la campaña." included={included} questions={questions} />
-      </MarketingBuilder>
+      <MarketingBuilder
+        example={
+          <ServiceExample
+            service={service}
+            title="Mirá este trabajo."
+            text="Hicimos el marketing de Neutron Tecnología, que vende accesorios para celulares, para darle mayor presencia digital. Tocá las fundas."
+            visual={<PhoneCasesVisual />}
+          >
+            <Button asChild variant="clara" className="mt-7">
+              <a href="https://www.instagram.com/nraccesoriosok/" target="_blank" rel="noopener noreferrer">
+                Ver el Instagram
+                <ArrowUpRight className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+              </a>
+            </Button>
+            <p className="mt-9 max-w-[32rem] border-t-2 border-white/25 pt-5 text-pretty">
+              <span className="font-[640]">En desarrollo ahora:</span> su tienda online.
+            </p>
+          </ServiceExample>
+        }
+        details={<ServiceDetails title="Lo que viene con la campaña." included={included} questions={questions} />}
+      />
     </ServiceShell>
   );
 }
