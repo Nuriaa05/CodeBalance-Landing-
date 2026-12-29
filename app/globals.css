@@ -99,6 +99,26 @@
     font-size: clamp(2.25rem, 5.4vw, 4.75rem);
   }
 
+  /* Páginas de servicio: siempre por debajo de su título principal. */
+  .titulo-interior {
+    font-size: clamp(1.625rem, 1.1rem + 2.6vw, 3.25rem);
+    line-height: 1.02;
+  }
+
+  /*
+   * Tarjetas que se apilan al bajar: cada una se frena un poco más abajo que la anterior y deja ver su borde.
+   * En pantallas chicas, si no entra en la ventana, se frena cuando ya se vio hasta el final.
+   */
+  .pila > li {
+    top: calc(5.5rem + var(--orden) * 14px);
+  }
+
+  @media (width < 64rem) {
+    .pila > li {
+      top: min(5.25rem + var(--orden) * 10px, 100svh - var(--alto, 0px) - 1rem);
+    }
+  }
+
   .bajada {
     font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     line-height: 1.5;
@@ -213,6 +233,128 @@
     background-size: 0.62em;
   }
 
+  /* La lista del sistema hereda la letra enorme de la frase si no se le pone una propia. */
+  select.campo-frase option {
+    background: #fff;
+    color: var(--tinta);
+    font-size: 1.125rem;
+    font-weight: 560;
+  }
+
+  /* Donde el navegador deja dibujar la lista, se abre como una hoja del sitio. En el resto, abre la del sistema. */
+  @supports (appearance: base-select) {
+    select.campo-frase,
+    select.campo-frase::picker(select) {
+      appearance: base-select;
+    }
+
+    select.campo-frase {
+      display: inline-flex;
+      align-items: last baseline;
+      gap: 0.22em;
+      max-width: calc(100% - 0.4em);
+      min-height: 0;
+      padding: 0 0.12em 0 0;
+      background-image: none;
+      baseline-source: last;
+    }
+
+    select.campo-frase:open {
+      background-color: var(--cielo-suave);
+      outline: none;
+    }
+
+    select.campo-frase::picker-icon {
+      content: '';
+      width: 0.62em;
+      height: 0.42em;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%230f60ec' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transition: rotate 260ms var(--suave);
+    }
+
+    select.campo-frase:open::picker-icon {
+      rotate: 180deg;
+    }
+
+    select.campo-frase::picker(select) {
+      min-width: min(15rem, 100%);
+      max-width: calc(100% - 0.75rem);
+      margin-block: 0.625rem;
+      padding: 0.5rem;
+      border: 1.5px solid rgb(11 19 51 / 0.14);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 28px 60px -20px rgb(11 19 51 / 0.45);
+      color: var(--tinta);
+      font-size: 1.125rem;
+      font-weight: 560;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      opacity: 0;
+      translate: 0 -8px;
+      transition:
+        opacity 200ms ease,
+        translate 320ms var(--salto),
+        display 200ms,
+        overlay 200ms;
+      transition-behavior: allow-discrete;
+    }
+
+    select.campo-frase:open::picker(select) {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    @starting-style {
+      select.campo-frase:open::picker(select) {
+        opacity: 0;
+        translate: 0 -8px;
+      }
+    }
+
+    select.campo-frase option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      min-height: 3rem;
+      padding: 0.5rem 0.875rem;
+      white-space: normal;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    select.campo-frase option:is(:hover, :focus-visible) {
+      background: var(--cielo-suave);
+    }
+
+    select.campo-frase option:focus-visible {
+      outline: 2.5px solid var(--azul);
+      outline-offset: -2.5px;
+    }
+
+    select.campo-frase option:checked {
+      background: var(--azul);
+      color: #fff;
+      font-weight: 680;
+    }
+
+    select.campo-frase option:checked:focus-visible {
+      outline-color: var(--tinta);
+    }
+
+    select.campo-frase option::checkmark {
+      content: '';
+      order: 1;
+      width: 1.125rem;
+      height: 1.125rem;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m3 9.5 4 4 8-9' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+
   .rango {
     appearance: none;
     width: 100%;
@@ -230,21 +372,21 @@
     border-radius: 99px;
     background: linear-gradient(
       to right,
-      var(--tinta) var(--avance, 50%),
-      rgb(11 19 51 / 0.16) var(--avance, 50%)
+      currentColor var(--avance, 50%),
+      color-mix(in srgb, currentColor 20%, transparent) var(--avance, 50%)
     );
   }
 
   .rango::-moz-range-track {
     height: 8px;
     border-radius: 99px;
-    background: rgb(11 19 51 / 0.16);
+    background: color-mix(in srgb, currentColor 20%, transparent);
   }
 
   .rango::-moz-range-progress {
     height: 8px;
     border-radius: 99px;
-    background: var(--tinta);
+    background: currentColor;
   }
 
   .rango::-webkit-slider-thumb {
@@ -311,6 +453,11 @@
   .cae {
     animation: cae 520ms var(--salto) both;
   }
+
+  /* Marca lo que acaba de cambiar, como un resaltador que se borra. */
+  .resalta {
+    animation: resalta 1400ms var(--suave) both;
+  }
 }
 
 @keyframes cinta {
@@ -330,6 +477,17 @@
   from {
     opacity: 0;
     transform: translateY(-26px) scale(0.96);
+  }
+}
+
+@keyframes resalta {
+  from {
+    background: var(--pomelo);
+    box-shadow: 0 0 0 4px var(--pomelo);
+  }
+  to {
+    background: transparent;
+    box-shadow: 0 0 0 4px transparent;
   }
 }
 
@@ -395,6 +553,11 @@
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+
+  select.campo-frase::picker(select),
+  select.campo-frase::picker-icon {
+    transition: none !important;
   }
 
   .cinta {

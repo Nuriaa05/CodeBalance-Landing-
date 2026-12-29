@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type JSX } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CheckoutVisual, MedicalSiteVisual, PhoneCasesVisual, StockVisual } from "./case-visuals";
@@ -90,8 +90,22 @@ const upcoming = [
 ];
 
 export function CasesSection() {
+  const listRef = useRef<HTMLUListElement>(null);
   const [video, setVideo] = useState<ProjectVideo | null>(null);
   const closeVideo = useCallback(() => setVideo(null), []);
+
+  // En pantallas chicas una tarjeta puede ser más alta que la ventana. Con su alto, el CSS la frena
+  // recién cuando se vio hasta el final: así la siguiente no tapa nada que no se haya podido leer.
+  useEffect(() => {
+    const list = listRef.current;
+    const card = list?.firstElementChild;
+    if (!list || !card) return;
+    const observer = new ResizeObserver(() => {
+      list.style.setProperty("--alto", `${(card as HTMLElement).offsetHeight}px`);
+    });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section id="trabajos" className="bg-white pb-20 pt-8 lg:pb-32 lg:pt-12">
@@ -103,34 +117,34 @@ export function CasesSection() {
           </p>
         </div>
 
-        {/* En pantallas grandes cada trabajo se apila sobre el anterior al bajar. */}
-        <ul className="mt-10 grid gap-5 lg:mt-16 lg:gap-8">
+        {/* Cada trabajo se apila sobre el anterior al bajar. */}
+        <ul ref={listRef} className="pila relative mt-10 grid gap-4 max-lg:auto-rows-fr lg:mt-16 lg:gap-8">
           {cases.map(({ Visual, action, ...item }, index) => (
             <li
               key={item.id}
-              className="lg:[@media(min-height:38rem)]:sticky"
-              style={{ top: `calc(5.5rem + ${index * 14}px)` }}
+              className="max-lg:sticky lg:[@media(min-height:38rem)]:sticky"
+              style={{ "--orden": index } as CSSProperties}
             >
               <article
-                className={`group grid gap-9 rounded-[1.75rem] p-6 sm:p-10 lg:min-h-[min(34rem,calc(100svh-9.5rem))] lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:items-center lg:gap-14 lg:p-14 ${item.tone}`}
+                className={`group grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] gap-6 rounded-[1.75rem] p-5 max-[359px]:p-4 max-md:[@media(max-height:46rem)]:gap-4 max-md:[@media(max-height:46rem)]:py-4 sm:p-8 md:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-8 lg:h-auto lg:min-h-[min(34rem,calc(100svh-9.5rem))] lg:gap-14 lg:p-14 ${item.tone}`}
               >
                 <div className="flex h-full flex-col">
-                  <h3 className="text-2xl font-[720] tracking-[-0.025em] [font-stretch:106%]">{item.client}</h3>
+                  <h3 className="text-xl font-[720] leading-tight sm:text-2xl lg:leading-[1.33] tracking-[-0.025em] [font-stretch:106%]">{item.client}</h3>
                   <p className="mt-1.5 max-w-[26rem] text-balance">
-                    <span className="opacity-85">{item.work}.</span> <span className="font-[640]">{item.result}.</span>
+                    {item.work}. <span className="font-[640]">{item.result}.</span>
                   </p>
-                  <blockquote className="mt-7 lg:my-auto lg:py-7">
-                    <p className="text-[1.5rem] font-[560] leading-[1.18] tracking-[-0.025em] text-pretty sm:text-[1.875rem] lg:text-[2.125rem]">
+                  <blockquote className="mt-5 max-md:[@media(max-height:46rem)]:mt-4 md:my-auto md:py-6 lg:py-7">
+                    <p className="text-[1.1875rem] font-[560] leading-[1.18] tracking-[-0.025em] text-pretty sm:text-2xl md:text-xl md:leading-[1.18] lg:text-[2.125rem] lg:leading-[1.18]">
                       “{item.quote}”
                     </p>
-                    <footer className="mt-5">
+                    <footer className="mt-4 lg:mt-5">
                       <p className="font-[640]">
                         {item.author}
-                        <span className="font-normal opacity-85">, {item.role}</span>
+                        <span className="font-normal">, {item.role}</span>
                       </p>
                     </footer>
                   </blockquote>
-                  <div className="mt-7 lg:mt-0">
+                  <div className="mt-auto pt-6 max-md:[@media(max-height:46rem)]:pt-4 md:mt-0 md:pt-0">
                     {action.kind === "link" ? (
                       <Button asChild variant={item.buttonVariant}>
                         <a href={action.href} target="_blank" rel="noopener noreferrer">
@@ -150,7 +164,8 @@ export function CasesSection() {
                     )}
                   </div>
                 </div>
-                <div className="min-w-0">
+                {/* En celular el dibujo va arriba y mide lo mismo en todas: así los textos quedan alineados. */}
+                <div className="min-w-0 max-md:order-first max-md:mx-auto max-md:grid max-md:h-[14.75rem] max-md:w-full max-md:max-w-[26rem] max-md:grid-cols-[minmax(0,1fr)] max-md:content-center sm:max-md:h-[19rem]">
                   <Visual />
                 </div>
               </article>

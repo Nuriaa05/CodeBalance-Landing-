@@ -79,14 +79,14 @@ const salesBars = [22, 38, 30, 54, 46, 72, 100];
 
 export function StockVisual() {
   return (
-    <div className="grid gap-3 rounded-2xl bg-white p-4 text-tinta shadow-[0_30px_70px_-24px_rgb(11_19_51/0.4)] sm:p-5">
+    <div className="grid gap-3 rounded-2xl bg-white p-4 text-tinta shadow-[0_30px_70px_-24px_rgb(11_19_51/0.4)] sm:p-5 max-lg:in-[.pila]:gap-2 max-lg:in-[.pila]:p-3">
       <div className="flex items-end justify-between gap-4">
         <p className="font-[640]">Ventas de la semana</p>
-        <div className="flex h-20 items-end gap-1.5 sm:h-24" aria-hidden="true">
+        <div className="flex h-20 items-end gap-1.5 sm:h-24 max-lg:in-[.pila]:h-14 max-lg:in-[.pila]:gap-1" aria-hidden="true">
           {salesBars.map((height, index) => (
             <span
               key={index}
-              className="w-5 origin-bottom rounded-md bg-azul transition-transform duration-500 ease-salto group-hover:scale-y-110 sm:w-7"
+              className="w-5 origin-bottom rounded-md bg-azul transition-transform duration-500 ease-salto group-hover:scale-y-110 sm:w-7 max-lg:in-[.pila]:w-4"
               style={{ height: `${height}%`, transitionDelay: `${index * 35}ms` }}
             />
           ))}
@@ -96,7 +96,7 @@ export function StockVisual() {
         {stockRows.map((row) => (
           <li
             key={row.name}
-            className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[15px] ${
+            className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[15px] max-lg:in-[.pila]:px-2 max-lg:in-[.pila]:py-1.5 max-lg:in-[.pila]:last:hidden ${
               row.low ? "bg-pomelo-suave" : ""
             }`}
           >
@@ -131,13 +131,13 @@ export function CheckoutVisual() {
   };
 
   return (
-    <div className="rounded-2xl bg-white p-4 text-tinta shadow-[0_30px_70px_-20px_rgb(0_0_0/0.6)] sm:p-6">
-      <p className="text-lg font-[720] tracking-[-0.02em]">Nueva venta</p>
-      <ul className="mt-3">
+    <div className="rounded-2xl bg-white p-4 text-tinta shadow-[0_30px_70px_-20px_rgb(0_0_0/0.6)] sm:p-6 max-lg:in-[.pila]:p-3 sm:max-lg:in-[.pila]:p-4">
+      <p className="text-lg font-[720] tracking-[-0.02em] max-lg:in-[.pila]:sr-only">Nueva venta</p>
+      <ul className="mt-3 max-lg:in-[.pila]:mt-0">
         {cartItems.map((item) => (
           <li
             key={item.id}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-t border-tinta/12 py-3 sm:grid-cols-[1fr_auto_6rem]"
+            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-t border-tinta/12 py-3 sm:grid-cols-[1fr_auto_6rem] sm:max-lg:in-[.pila]:grid-cols-[1fr_auto] max-lg:in-[.pila]:gap-x-2 max-lg:in-[.pila]:py-2 max-lg:in-[.pila]:leading-tight max-lg:in-[.pila]:first:border-t-0 max-lg:in-[.pila]:first:pt-0"
           >
             <span>
               <span className="block font-[640]">{item.name}</span>
@@ -162,22 +162,22 @@ export function CheckoutVisual() {
                 <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
               </button>
             </span>
-            <span className="hidden text-right font-[640] tabular-nums sm:block">
+            <span className="hidden text-right font-[640] tabular-nums sm:block sm:max-lg:in-[.pila]:hidden">
               {pesos.format(item.price * quantities[item.id])}
             </span>
           </li>
         ))}
       </ul>
-      <div className="flex items-end justify-between gap-4 border-t-2 border-tinta pt-4" aria-live="polite">
+      <div className="flex items-end justify-between gap-4 border-t-2 border-tinta pt-4 max-lg:in-[.pila]:gap-2 max-lg:in-[.pila]:pt-3" aria-live="polite">
         <p>
           <span className="block text-[15px] text-grafito">{isPaid ? "Venta registrada" : "Total"}</span>
-          <span className="block text-[1.625rem] font-[720] leading-tight tracking-[-0.03em] tabular-nums sm:text-3xl">{pesos.format(total)}</span>
+          <span className="block text-[1.625rem] font-[720] leading-tight tracking-[-0.03em] tabular-nums sm:text-3xl max-lg:in-[.pila]:text-xl">{pesos.format(total)}</span>
         </p>
         <button
           type="button"
           disabled={total === 0}
           onClick={() => setIsPaid((prev) => !prev)}
-          className={`pesa pesa-boton h-13 shrink-0 whitespace-nowrap px-4 pb-1 disabled:opacity-50 sm:px-5 ${isPaid ? "" : "pesa-tinta"}`}
+          className={`pesa pesa-boton h-13 shrink-0 whitespace-nowrap px-4 pb-1 disabled:opacity-50 sm:px-5 max-lg:in-[.pila]:h-11 max-lg:in-[.pila]:px-3 max-lg:in-[.pila]:text-[15px] max-[359px]:in-[.pila]:px-2 max-[359px]:in-[.pila]:text-[13px] ${isPaid ? "" : "pesa-tinta"}`}
         >
           {isPaid ? "Nueva venta" : "Confirmar venta"}
         </button>
